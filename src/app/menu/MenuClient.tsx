@@ -186,15 +186,6 @@ export default function MenuClient() {
                                         <h3 className={styles.cardTitle}>{menu.title}</h3>
                                         <p className={styles.cardDesc}>{menu.shortDesc}</p>
 
-                                        {/* Highlights Chips */}
-                                        <div className={styles.highlightsList}>
-                                            {menu.highlights.slice(0, 3).map((h, i) => (
-                                                <span key={i} className={styles.highlightChip}>
-                                                    • {h}
-                                                </span>
-                                            ))}
-                                        </div>
-
                                         <div className={styles.cardFooter}>
                                             <span className={styles.viewLink}>
                                                 {builderRoutes[menu.id]
