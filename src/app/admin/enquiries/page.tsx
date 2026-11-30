@@ -201,23 +201,24 @@ export default function EnquiriesPage() {
                     }
                 }
 
-                /* Modal Screen Unified Smooth Scrollbar */
-                .modal-screen-overlay {
+                /* Modal Unified Smooth Scrollbar */
+                .modal-scroll-body {
                     scrollbar-width: thin;
-                    scrollbar-color: #FCB318 rgba(0, 0, 0, 0.4);
+                    scrollbar-color: #FCB318 #fdfaf5;
                     scroll-behavior: smooth;
                 }
-                .modal-screen-overlay::-webkit-scrollbar {
-                    width: 9px;
+                .modal-scroll-body::-webkit-scrollbar {
+                    width: 8px;
                 }
-                .modal-screen-overlay::-webkit-scrollbar-track {
-                    background: rgba(0, 0, 0, 0.3);
+                .modal-scroll-body::-webkit-scrollbar-track {
+                    background: #fdfaf5;
+                    border-radius: 6px;
                 }
-                .modal-screen-overlay::-webkit-scrollbar-thumb {
+                .modal-scroll-body::-webkit-scrollbar-thumb {
                     background: #FCB318;
                     border-radius: 6px;
                 }
-                .modal-screen-overlay::-webkit-scrollbar-thumb:hover {
+                .modal-scroll-body::-webkit-scrollbar-thumb:hover {
                     background: #e09e10;
                 }
             `}</style>
@@ -559,19 +560,16 @@ export default function EnquiriesPage() {
             {/* FULL DETAILS MODAL - PKC Color Palette */}
             {selectedEnquiry && (
                 <div 
-                    className="modal-screen-overlay"
                     style={{
                         position: 'fixed',
                         inset: 0,
-                        backgroundColor: 'rgba(0, 0, 0, 0.65)',
-                        backdropFilter: 'blur(3px)',
+                        backgroundColor: 'rgba(0, 0, 0, 0.7)',
+                        backdropFilter: 'blur(4px)',
                         zIndex: 99999,
-                        overflowY: 'auto',
-                        WebkitOverflowScrolling: 'touch',
                         display: 'flex',
-                        alignItems: 'flex-start',
+                        alignItems: 'center',
                         justifyContent: 'center',
-                        padding: '28px 16px'
+                        padding: '16px'
                     }}
                     onClick={() => setSelectedEnquiry(null)}
                 >
@@ -581,31 +579,29 @@ export default function EnquiriesPage() {
                             borderRadius: '16px',
                             maxWidth: '780px',
                             width: '100%',
-                            boxShadow: '0 25px 50px -12px rgba(0, 0, 0, 0.35)',
-                            border: '2.5px solid #FCB318',
-                            margin: 'auto',
-                            position: 'relative',
+                            height: '88vh',
+                            maxHeight: '88vh',
                             display: 'flex',
                             flexDirection: 'column',
-                            overflow: 'hidden'
+                            boxShadow: '0 25px 60px -12px rgba(0, 0, 0, 0.4)',
+                            border: '2.5px solid #FCB318',
+                            overflow: 'hidden',
+                            position: 'relative'
                         }}
                         onClick={e => e.stopPropagation()}
                     >
-                        {/* Modal Header - Sticky at top */}
+                        {/* 1. Modal Header - Always fixed at top */}
                         <div style={{
-                            position: 'sticky',
-                            top: 0,
-                            zIndex: 10,
-                            padding: '18px 24px',
+                            flexShrink: 0,
+                            padding: '16px 22px',
                             borderBottom: '2.5px solid #FCB318',
                             display: 'flex',
                             alignItems: 'center',
                             justifyContent: 'space-between',
-                            background: '#fdfaf5',
-                            boxShadow: '0 2px 8px rgba(0, 0, 0, 0.04)'
+                            background: '#fdfaf5'
                         }}>
                             <div>
-                                <h2 style={{ margin: 0, fontSize: '1.35rem', fontWeight: 800, color: '#111111' }}>
+                                <h2 style={{ margin: 0, fontSize: '1.3rem', fontWeight: 800, color: '#111111' }}>
                                     Enquiry Full Details
                                 </h2>
                                 <span style={{ fontSize: '0.82rem', color: '#666666' }}>
@@ -646,32 +642,44 @@ export default function EnquiriesPage() {
                             </div>
                         </div>
 
-                        {/* Modal Body - Natural Height, Screen Overlay Scrolls */}
-                        <div style={{ padding: '24px', display: 'flex', flexDirection: 'column', gap: '20px' }}>
+                        {/* 2. Modal Body - Single Smooth Scroll Container */}
+                        <div 
+                            className="modal-scroll-body"
+                            style={{ 
+                                flex: 1,
+                                minHeight: 0,
+                                overflowY: 'auto', 
+                                overscrollBehavior: 'contain',
+                                padding: '20px 22px 40px 22px', 
+                                display: 'flex', 
+                                flexDirection: 'column', 
+                                gap: '18px'
+                            }}
+                        >
                             {/* Client & Event Info Cards */}
                             <div style={{
                                 display: 'grid',
                                 gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))',
-                                gap: '14px'
+                                gap: '12px'
                             }}>
                                 {/* Client Info Box */}
                                 <div style={{
                                     background: '#fdfaf5',
                                     border: '1px solid rgba(252, 179, 24, 0.3)',
                                     borderRadius: '12px',
-                                    padding: '16px'
+                                    padding: '14px 16px'
                                 }}>
                                     <span style={{ fontSize: '0.72rem', fontWeight: 800, textTransform: 'uppercase', color: '#946200', letterSpacing: '0.06em' }}>
                                         Client Information
                                     </span>
-                                    <div style={{ marginTop: '8px', display: 'flex', flexDirection: 'column', gap: '8px' }}>
+                                    <div style={{ marginTop: '6px', display: 'flex', flexDirection: 'column', gap: '6px' }}>
                                         <div style={{ fontSize: '1.05rem', fontWeight: 700, color: '#111111' }}>
                                             {selectedEnquiry.name}
                                         </div>
                                         {modalPhone && (
                                             <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
                                                 <Phone size={14} color="#16a34a" />
-                                                <span style={{ fontWeight: 700, color: '#111111', fontSize: '0.95rem' }}>{modalPhone}</span>
+                                                <span style={{ fontWeight: 700, color: '#111111', fontSize: '0.92rem' }}>{modalPhone}</span>
                                                 {modalDigits && (
                                                     <a 
                                                         href={`https://wa.me/${modalWaNumber}`}
@@ -683,9 +691,9 @@ export default function EnquiriesPage() {
                                                             gap: '4px',
                                                             background: '#25D366', 
                                                             color: '#fff', 
-                                                            padding: '3px 10px', 
+                                                            padding: '2px 8px', 
                                                             borderRadius: '9999px',
-                                                            fontSize: '0.74rem',
+                                                            fontSize: '0.72rem',
                                                             fontWeight: 700,
                                                             textDecoration: 'none'
                                                         }}
@@ -701,9 +709,9 @@ export default function EnquiriesPage() {
                                                         gap: '4px',
                                                         background: '#111111', 
                                                         color: '#FCB318', 
-                                                        padding: '3px 10px', 
+                                                        padding: '2px 8px', 
                                                         borderRadius: '9999px',
-                                                        fontSize: '0.74rem',
+                                                        fontSize: '0.72rem',
                                                         fontWeight: 700,
                                                         textDecoration: 'none'
                                                     }}
@@ -713,7 +721,7 @@ export default function EnquiriesPage() {
                                             </div>
                                         )}
                                         {selectedEnquiry.email && (
-                                            <div style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '0.88rem' }}>
+                                            <div style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '0.85rem' }}>
                                                 <Mail size={14} color="#946200" />
                                                 <a href={`mailto:${selectedEnquiry.email}`} style={{ color: '#946200', textDecoration: 'none', fontWeight: 600 }}>
                                                     {selectedEnquiry.email}
@@ -728,23 +736,23 @@ export default function EnquiriesPage() {
                                     background: '#fdfaf5',
                                     border: '1px solid rgba(252, 179, 24, 0.3)',
                                     borderRadius: '12px',
-                                    padding: '16px'
+                                    padding: '14px 16px'
                                 }}>
                                     <span style={{ fontSize: '0.72rem', fontWeight: 800, textTransform: 'uppercase', color: '#946200', letterSpacing: '0.06em' }}>
                                         Event Requirements
                                     </span>
-                                    <div style={{ marginTop: '8px', display: 'flex', flexDirection: 'column', gap: '8px' }}>
+                                    <div style={{ marginTop: '6px', display: 'flex', flexDirection: 'column', gap: '6px' }}>
                                         <div style={{ fontSize: '0.95rem', fontWeight: 700, color: '#111111' }}>
                                             {selectedEnquiry.service || selectedEnquiry.eventType || 'General Inquiry'}
                                         </div>
                                         {selectedEnquiry.eventDate && (
-                                            <div style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '0.88rem', color: '#333333' }}>
+                                            <div style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '0.85rem', color: '#333333' }}>
                                                 <Calendar size={14} color="#FCB318" />
                                                 <span>Workdate: <strong>{selectedEnquiry.eventDate}</strong></span>
                                             </div>
                                         )}
                                         {selectedEnquiry.guestCount && (
-                                            <div style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '0.88rem', color: '#333333' }}>
+                                            <div style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '0.85rem', color: '#333333' }}>
                                                 <Users size={14} color="#FCB318" />
                                                 <span>Guest Count: <strong>{selectedEnquiry.guestCount} Pax</strong></span>
                                             </div>
@@ -785,33 +793,30 @@ export default function EnquiriesPage() {
                                     background: '#fdfaf5',
                                     border: '1.5px solid rgba(252, 179, 24, 0.35)',
                                     borderRadius: '10px',
-                                    padding: '20px',
-                                    fontSize: '0.92rem',
-                                    lineHeight: 1.7,
+                                    padding: '18px 20px',
+                                    fontSize: '0.9rem',
+                                    lineHeight: 1.65,
                                     color: '#111111',
                                     whiteSpace: 'pre-wrap',
                                     wordBreak: 'break-word',
-                                    marginBottom: '8px'
+                                    marginBottom: '10px'
                                 }}>
                                     {selectedEnquiry.message || 'No additional message provided.'}
                                 </div>
                             </div>
                         </div>
 
-                        {/* Modal Footer - Sticky at bottom */}
+                        {/* 3. Modal Footer - Always fixed at bottom */}
                         <div style={{
-                            position: 'sticky',
-                            bottom: 0,
-                            zIndex: 10,
-                            padding: '16px 24px',
-                            borderTop: '1px solid #f0ede6',
+                            flexShrink: 0,
+                            padding: '14px 22px',
+                            borderTop: '1.5px solid #f0ede6',
                             background: '#fdfaf5',
                             display: 'flex',
                             alignItems: 'center',
                             justifyContent: 'space-between',
                             flexWrap: 'wrap',
-                            gap: '10px',
-                            boxShadow: '0 -2px 8px rgba(0, 0, 0, 0.04)'
+                            gap: '10px'
                         }}>
                             <div style={{ display: 'flex', gap: '10px' }}>
                                 {modalDigits && (
@@ -822,9 +827,9 @@ export default function EnquiriesPage() {
                                         style={{
                                             background: '#25D366',
                                             color: '#ffffff',
-                                            padding: '8px 16px',
+                                            padding: '7px 16px',
                                             borderRadius: '30px',
-                                            fontSize: '0.85rem',
+                                            fontSize: '0.84rem',
                                             fontWeight: 700,
                                             display: 'inline-flex',
                                             alignItems: 'center',
@@ -832,7 +837,7 @@ export default function EnquiriesPage() {
                                             textDecoration: 'none'
                                         }}
                                     >
-                                        <FaWhatsapp size={16} /> WhatsApp Client
+                                        <FaWhatsapp size={15} /> WhatsApp Client
                                     </a>
                                 )}
                                 {modalPhone && (
@@ -841,9 +846,9 @@ export default function EnquiriesPage() {
                                         style={{
                                             background: '#111111',
                                             color: '#FCB318',
-                                            padding: '8px 16px',
+                                            padding: '7px 16px',
                                             borderRadius: '30px',
-                                            fontSize: '0.85rem',
+                                            fontSize: '0.84rem',
                                             fontWeight: 700,
                                             display: 'inline-flex',
                                             alignItems: 'center',
@@ -851,7 +856,7 @@ export default function EnquiriesPage() {
                                             textDecoration: 'none'
                                         }}
                                     >
-                                        <Phone size={15} /> Call Client
+                                        <Phone size={14} /> Call Client
                                     </a>
                                 )}
                             </div>
@@ -864,8 +869,8 @@ export default function EnquiriesPage() {
                                     color: '#111111',
                                     border: 'none',
                                     borderRadius: '30px',
-                                    padding: '8px 20px',
-                                    fontSize: '0.85rem',
+                                    padding: '7px 20px',
+                                    fontSize: '0.84rem',
                                     fontWeight: 700,
                                     cursor: 'pointer'
                                 }}
