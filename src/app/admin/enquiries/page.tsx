@@ -3,7 +3,7 @@
 import { useEffect, useState, useCallback } from "react";
 import { 
     RefreshCw, Trash2, Phone, Eye, X, Copy, Check, 
-    Calendar, Users, Mail, MapPin 
+    Calendar, Users, Mail, MapPin, ArrowRight, ArrowLeftRight
 } from "lucide-react";
 import { FaWhatsapp } from "react-icons/fa";
 import styles from "../blog/BlogManagement.module.css";
@@ -101,11 +101,11 @@ export default function EnquiriesPage() {
         return '';
     };
 
-    // PKC Brand-aligned status styles
+    // Brand yellow (#FCB318) aligned status styles
     const getStatusStyle = (status: string) => {
         const s = (status || "").toLowerCase();
         if (s === "new") {
-            return { background: "#fff8e6", color: "#b47700", border: "1.5px solid #fcb318" };
+            return { background: "#fff9e6", color: "#946200", border: "1.5px solid #FCB318" };
         }
         if (s === "contacted") {
             return { background: "#f8fafc", color: "#334155", border: "1.5px solid #cbd5e1" };
@@ -136,20 +136,42 @@ export default function EnquiriesPage() {
 
     return (
         <div>
-            {/* Header with PKC Brand Styling */}
-            <div className={styles.header}>
+            {/* Custom Scrollbar Styles */}
+            <style jsx global>{`
+                .enquiries-table-wrapper {
+                    scrollbar-width: thin;
+                    scrollbar-color: #FCB318 #f5f5f5;
+                }
+                .enquiries-table-wrapper::-webkit-scrollbar {
+                    height: 9px;
+                }
+                .enquiries-table-wrapper::-webkit-scrollbar-track {
+                    background: #fdfaf5;
+                    border-radius: 8px;
+                }
+                .enquiries-table-wrapper::-webkit-scrollbar-thumb {
+                    background: #FCB318;
+                    border-radius: 8px;
+                }
+                .enquiries-table-wrapper::-webkit-scrollbar-thumb:hover {
+                    background: #e09e10;
+                }
+            `}</style>
+
+            {/* Header with PKC Brand Yellow Button & Badge */}
+            <div className={styles.header} style={{ marginBottom: '24px' }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '15px' }}>
                     <h1 style={{ fontSize: '2rem', fontWeight: 800, margin: 0, color: '#111111' }}>
                         Enquiries
                     </h1>
                     <span style={{
-                        background: '#fff8e6',
-                        color: '#b47700',
-                        border: '1px solid rgba(252, 179, 24, 0.45)',
-                        fontWeight: 700,
+                        background: '#FCB318',
+                        color: '#000000',
+                        fontWeight: 800,
                         padding: '4px 14px',
                         borderRadius: '20px',
-                        fontSize: '0.85rem'
+                        fontSize: '0.85rem',
+                        boxShadow: '0 2px 8px rgba(252, 179, 24, 0.3)'
                     }}>
                         {enquiries.length} Total
                     </span>
@@ -157,19 +179,22 @@ export default function EnquiriesPage() {
                 <button
                     onClick={loadEnquiries}
                     style={{ 
-                        background: '#111111', 
-                        color: '#fcb318', 
-                        border: '1px solid #111111', 
-                        borderRadius: '10px',
-                        padding: '8px 18px',
-                        fontWeight: 700,
+                        background: '#FCB318', 
+                        color: '#000000', 
+                        border: 'none', 
+                        borderRadius: '30px',
+                        padding: '10px 24px',
+                        fontWeight: 800,
                         fontSize: '0.88rem',
                         cursor: 'pointer',
                         display: 'inline-flex',
                         alignItems: 'center',
                         gap: '8px',
+                        boxShadow: '0 4px 14px rgba(252, 179, 24, 0.35)',
                         transition: 'all 0.2s ease'
                     }}
+                    onMouseEnter={e => (e.currentTarget.style.background = '#e5a216')}
+                    onMouseLeave={e => (e.currentTarget.style.background = '#FCB318')}
                     title="Refresh enquiries"
                 >
                     <RefreshCw size={15} className={loading ? styles.rotating : ''} />
@@ -177,36 +202,45 @@ export default function EnquiriesPage() {
                 </button>
             </div>
 
-            {/* Table Container with Native Side Scrolling */}
+            {/* Side-Scrolling Helper Notice */}
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '10px', fontSize: '0.82rem', color: '#666' }}>
+                <span>Showing {enquiries.length} customer enquiries</span>
+                <span style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', color: '#946200', background: '#fff9e6', padding: '3px 10px', borderRadius: '6px', border: '1px solid #fcd385', fontWeight: 600 }}>
+                    <ArrowLeftRight size={13} color="#FCB318" /> Scroll sideways horizontally to view all columns
+                </span>
+            </div>
+
+            {/* Table Container with Generous Width for True Horizontal Scrolling */}
             <div 
+                className="enquiries-table-wrapper"
                 style={{
                     background: '#ffffff',
                     borderRadius: '16px',
-                    border: '1px solid rgba(0, 0, 0, 0.08)',
+                    border: '1.5px solid rgba(252, 179, 24, 0.3)',
                     boxShadow: '0 4px 20px rgba(0, 0, 0, 0.04)',
                     overflowX: 'auto',
                     WebkitOverflowScrolling: 'touch',
                     maxWidth: '100%',
-                    marginBottom: '30px'
+                    marginBottom: '35px'
                 }}
             >
                 <table 
                     style={{
                         width: '100%',
-                        minWidth: '1080px',
+                        minWidth: '1550px',
                         borderCollapse: 'collapse',
                         textAlign: 'left'
                     }}
                 >
                     <thead>
-                        <tr style={{ background: '#fdfaf5', borderBottom: '2px solid rgba(252, 179, 24, 0.35)' }}>
-                            <th style={{ padding: '16px 18px', fontSize: '0.82rem', fontWeight: 800, color: '#111', textTransform: 'uppercase', letterSpacing: '0.05em', width: '13%' }}>Name</th>
-                            <th style={{ padding: '16px 18px', fontSize: '0.82rem', fontWeight: 800, color: '#111', textTransform: 'uppercase', letterSpacing: '0.05em', width: '16%' }}>Contact</th>
-                            <th style={{ padding: '16px 18px', fontSize: '0.82rem', fontWeight: 800, color: '#111', textTransform: 'uppercase', letterSpacing: '0.05em', width: '22%' }}>Service</th>
-                            <th style={{ padding: '16px 18px', fontSize: '0.82rem', fontWeight: 800, color: '#111', textTransform: 'uppercase', letterSpacing: '0.05em', width: '27%' }}>Message & Details</th>
-                            <th style={{ padding: '16px 18px', fontSize: '0.82rem', fontWeight: 800, color: '#111', textTransform: 'uppercase', letterSpacing: '0.05em', width: '9%' }}>Date</th>
-                            <th style={{ padding: '16px 18px', fontSize: '0.82rem', fontWeight: 800, color: '#111', textTransform: 'uppercase', letterSpacing: '0.05em', width: '8%' }}>Status</th>
-                            <th style={{ padding: '16px 18px', fontSize: '0.82rem', fontWeight: 800, color: '#111', textTransform: 'uppercase', letterSpacing: '0.05em', width: '5%', textAlign: 'center' }}>Action</th>
+                        <tr style={{ background: '#fdfaf5', borderBottom: '2.5px solid #FCB318' }}>
+                            <th style={{ padding: '16px 20px', fontSize: '0.82rem', fontWeight: 800, color: '#111', textTransform: 'uppercase', letterSpacing: '0.06em', width: '180px', minWidth: '180px' }}>Name</th>
+                            <th style={{ padding: '16px 20px', fontSize: '0.82rem', fontWeight: 800, color: '#111', textTransform: 'uppercase', letterSpacing: '0.06em', width: '220px', minWidth: '220px' }}>Contact</th>
+                            <th style={{ padding: '16px 20px', fontSize: '0.82rem', fontWeight: 800, color: '#111', textTransform: 'uppercase', letterSpacing: '0.06em', width: '320px', minWidth: '320px' }}>Service</th>
+                            <th style={{ padding: '16px 20px', fontSize: '0.82rem', fontWeight: 800, color: '#111', textTransform: 'uppercase', letterSpacing: '0.06em', width: '480px', minWidth: '480px' }}>Message & Details</th>
+                            <th style={{ padding: '16px 20px', fontSize: '0.82rem', fontWeight: 800, color: '#111', textTransform: 'uppercase', letterSpacing: '0.06em', width: '120px', minWidth: '120px' }}>Date</th>
+                            <th style={{ padding: '16px 20px', fontSize: '0.82rem', fontWeight: 800, color: '#111', textTransform: 'uppercase', letterSpacing: '0.06em', width: '130px', minWidth: '130px' }}>Status</th>
+                            <th style={{ padding: '16px 20px', fontSize: '0.82rem', fontWeight: 800, color: '#111', textTransform: 'uppercase', letterSpacing: '0.06em', width: '100px', minWidth: '100px', textAlign: 'center' }}>Action</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -227,15 +261,15 @@ export default function EnquiriesPage() {
                                     }}
                                     onMouseEnter={e => (e.currentTarget.style.background = '#fffdfa')}
                                     onMouseLeave={e => (e.currentTarget.style.background = 'transparent')}
-                                    title="Click to view full details"
+                                    title="Click to view complete details"
                                 >
-                                    {/* 1. Name - Single Line */}
-                                    <td style={{ padding: '14px 18px', whiteSpace: 'nowrap', fontWeight: 700, color: '#111111', maxWidth: '150px', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                                    {/* 1. Name - Single Line (Wide) */}
+                                    <td style={{ padding: '15px 20px', whiteSpace: 'nowrap', fontWeight: 700, color: '#111111', width: '180px', minWidth: '180px' }}>
                                         {item.name}
                                     </td>
 
-                                    {/* 2. Contact - Single Line */}
-                                    <td style={{ padding: '14px 18px', whiteSpace: 'nowrap' }}>
+                                    {/* 2. Contact - Single Line (Wide) */}
+                                    <td style={{ padding: '15px 20px', whiteSpace: 'nowrap', width: '220px', minWidth: '220px' }}>
                                         {effectivePhone ? (
                                             <div style={{ display: 'inline-flex', alignItems: 'center', gap: '8px', fontSize: '0.9rem', color: '#111' }}>
                                                 <span style={{ fontWeight: 600 }}>{effectivePhone}</span>
@@ -264,7 +298,7 @@ export default function EnquiriesPage() {
                                             <a 
                                                 href={`mailto:${item.email}`}
                                                 onClick={e => e.stopPropagation()}
-                                                style={{ color: '#b47700', textDecoration: 'none', fontSize: '0.88rem', fontWeight: 600 }}
+                                                style={{ color: '#946200', textDecoration: 'none', fontSize: '0.88rem', fontWeight: 600 }}
                                             >
                                                 {item.email}
                                             </a>
@@ -275,14 +309,16 @@ export default function EnquiriesPage() {
                                         )}
                                     </td>
 
-                                    {/* 3. Service - Single Line with Ellipsis */}
+                                    {/* 3. Service - Single Line (Wide 320px) */}
                                     <td 
                                         style={{ 
-                                            padding: '14px 18px', 
+                                            padding: '15px 20px', 
                                             whiteSpace: 'nowrap', 
                                             overflow: 'hidden', 
                                             textOverflow: 'ellipsis', 
-                                            maxWidth: '220px', 
+                                            width: '320px',
+                                            minWidth: '320px',
+                                            maxWidth: '320px',
                                             fontWeight: 600, 
                                             color: '#111111' 
                                         }}
@@ -291,14 +327,16 @@ export default function EnquiriesPage() {
                                         {item.service || item.eventType || 'General Inquiry'}
                                     </td>
 
-                                    {/* 4. Message & Details - Single Line with Ellipsis */}
+                                    {/* 4. Message & Details - Single Line (Wide 480px) */}
                                     <td 
                                         style={{ 
-                                            padding: '14px 18px', 
+                                            padding: '15px 20px', 
                                             whiteSpace: 'nowrap', 
                                             overflow: 'hidden', 
                                             textOverflow: 'ellipsis', 
-                                            maxWidth: '300px', 
+                                            width: '480px',
+                                            minWidth: '480px',
+                                            maxWidth: '480px',
                                             color: '#555555', 
                                             fontSize: '0.86rem' 
                                         }}
@@ -308,19 +346,19 @@ export default function EnquiriesPage() {
                                     </td>
 
                                     {/* 5. Date - Single Line */}
-                                    <td style={{ padding: '14px 18px', whiteSpace: 'nowrap', color: '#666666', fontSize: '0.86rem' }}>
+                                    <td style={{ padding: '15px 20px', whiteSpace: 'nowrap', color: '#666666', fontSize: '0.86rem', width: '120px', minWidth: '120px' }}>
                                         {item.date}
                                     </td>
 
                                     {/* 6. Status - PKC Brand Colors */}
-                                    <td style={{ padding: '14px 18px', whiteSpace: 'nowrap' }} onClick={e => e.stopPropagation()}>
+                                    <td style={{ padding: '15px 20px', whiteSpace: 'nowrap', width: '130px', minWidth: '130px' }} onClick={e => e.stopPropagation()}>
                                         <select
                                             value={item.status || "New"}
                                             onChange={(e) => handleStatusChange(enquiryId, e.target.value)}
                                             disabled={updatingId === enquiryId}
                                             style={{
                                                 ...getStatusStyle(item.status || "New"),
-                                                padding: '4px 8px',
+                                                padding: '5px 10px',
                                                 borderRadius: '6px',
                                                 fontWeight: 700,
                                                 fontSize: '0.8rem',
@@ -335,8 +373,8 @@ export default function EnquiriesPage() {
                                         </select>
                                     </td>
 
-                                    {/* 7. Actions - PKC Gold View Button */}
-                                    <td style={{ padding: '14px 18px', whiteSpace: 'nowrap', textAlign: 'center' }}>
+                                    {/* 7. Action - PKC Signature Yellow Button */}
+                                    <td style={{ padding: '15px 20px', whiteSpace: 'nowrap', textAlign: 'center', width: '100px', minWidth: '100px' }}>
                                         <div style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
                                             <button
                                                 type="button"
@@ -345,20 +383,23 @@ export default function EnquiriesPage() {
                                                     setSelectedEnquiry(item);
                                                 }}
                                                 style={{
-                                                    background: '#fcb318',
-                                                    border: '1px solid #e5a216',
-                                                    color: '#111111',
-                                                    borderRadius: '6px',
-                                                    padding: '5px 10px',
+                                                    background: '#FCB318',
+                                                    border: '1px solid #e09e10',
+                                                    color: '#000000',
+                                                    borderRadius: '20px',
+                                                    padding: '6px 14px',
                                                     cursor: 'pointer',
                                                     display: 'inline-flex',
                                                     alignItems: 'center',
-                                                    gap: '4px',
-                                                    fontSize: '0.78rem',
-                                                    fontWeight: 700,
+                                                    gap: '5px',
+                                                    fontSize: '0.8rem',
+                                                    fontWeight: 800,
+                                                    boxShadow: '0 2px 6px rgba(252, 179, 24, 0.35)',
                                                     transition: 'all 0.15s ease'
                                                 }}
-                                                title="View Full Details"
+                                                onMouseEnter={e => (e.currentTarget.style.background = '#e5a216')}
+                                                onMouseLeave={e => (e.currentTarget.style.background = '#FCB318')}
+                                                title="View Complete Enquiry Details"
                                             >
                                                 <Eye size={13} /> View
                                             </button>
@@ -373,7 +414,7 @@ export default function EnquiriesPage() {
                                                     border: 'none', 
                                                     cursor: 'pointer', 
                                                     padding: '5px', 
-                                                    color: '#e11d48',
+                                                    color: '#dc2626',
                                                     display: 'inline-flex',
                                                     alignItems: 'center'
                                                 }}
@@ -412,21 +453,21 @@ export default function EnquiriesPage() {
                         style={{
                             background: '#ffffff',
                             borderRadius: '16px',
-                            maxWidth: '720px',
+                            maxWidth: '740px',
                             width: '100%',
                             maxHeight: '90vh',
                             display: 'flex',
                             flexDirection: 'column',
                             boxShadow: '0 25px 50px -12px rgba(0, 0, 0, 0.3)',
                             overflow: 'hidden',
-                            border: '1px solid rgba(252, 179, 24, 0.3)'
+                            border: '2px solid #FCB318'
                         }}
                         onClick={e => e.stopPropagation()}
                     >
                         {/* Modal Header */}
                         <div style={{
                             padding: '20px 24px',
-                            borderBottom: '2px solid rgba(252, 179, 24, 0.35)',
+                            borderBottom: '2.5px solid #FCB318',
                             display: 'flex',
                             alignItems: 'center',
                             justifyContent: 'space-between',
@@ -448,7 +489,7 @@ export default function EnquiriesPage() {
                                         ...getStatusStyle(selectedEnquiry.status || "New"),
                                         padding: '5px 12px',
                                         borderRadius: '6px',
-                                        fontWeight: 700,
+                                        fontWeight: 800,
                                         fontSize: '0.82rem',
                                         cursor: 'pointer'
                                     }}
@@ -485,11 +526,11 @@ export default function EnquiriesPage() {
                                 {/* Client Info Box */}
                                 <div style={{
                                     background: '#fdfaf5',
-                                    border: '1px solid rgba(252, 179, 24, 0.25)',
+                                    border: '1px solid rgba(252, 179, 24, 0.3)',
                                     borderRadius: '12px',
                                     padding: '16px'
                                 }}>
-                                    <span style={{ fontSize: '0.72rem', fontWeight: 800, textTransform: 'uppercase', color: '#b47700', letterSpacing: '0.06em' }}>
+                                    <span style={{ fontSize: '0.72rem', fontWeight: 800, textTransform: 'uppercase', color: '#946200', letterSpacing: '0.06em' }}>
                                         Client Information
                                     </span>
                                     <div style={{ marginTop: '8px', display: 'flex', flexDirection: 'column', gap: '8px' }}>
@@ -511,7 +552,7 @@ export default function EnquiriesPage() {
                                                             gap: '4px',
                                                             background: '#25D366', 
                                                             color: '#fff', 
-                                                            padding: '3px 9px', 
+                                                            padding: '3px 10px', 
                                                             borderRadius: '9999px',
                                                             fontSize: '0.74rem',
                                                             fontWeight: 700,
@@ -528,8 +569,8 @@ export default function EnquiriesPage() {
                                                         alignItems: 'center', 
                                                         gap: '4px',
                                                         background: '#111111', 
-                                                        color: '#fcb318', 
-                                                        padding: '3px 9px', 
+                                                        color: '#FCB318', 
+                                                        padding: '3px 10px', 
                                                         borderRadius: '9999px',
                                                         fontSize: '0.74rem',
                                                         fontWeight: 700,
@@ -542,8 +583,8 @@ export default function EnquiriesPage() {
                                         )}
                                         {selectedEnquiry.email && (
                                             <div style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '0.88rem' }}>
-                                                <Mail size={14} color="#b47700" />
-                                                <a href={`mailto:${selectedEnquiry.email}`} style={{ color: '#b47700', textDecoration: 'none', fontWeight: 600 }}>
+                                                <Mail size={14} color="#946200" />
+                                                <a href={`mailto:${selectedEnquiry.email}`} style={{ color: '#946200', textDecoration: 'none', fontWeight: 600 }}>
                                                     {selectedEnquiry.email}
                                                 </a>
                                             </div>
@@ -554,11 +595,11 @@ export default function EnquiriesPage() {
                                 {/* Event Requirements Box */}
                                 <div style={{
                                     background: '#fdfaf5',
-                                    border: '1px solid rgba(252, 179, 24, 0.25)',
+                                    border: '1px solid rgba(252, 179, 24, 0.3)',
                                     borderRadius: '12px',
                                     padding: '16px'
                                 }}>
-                                    <span style={{ fontSize: '0.72rem', fontWeight: 800, textTransform: 'uppercase', color: '#b47700', letterSpacing: '0.06em' }}>
+                                    <span style={{ fontSize: '0.72rem', fontWeight: 800, textTransform: 'uppercase', color: '#946200', letterSpacing: '0.06em' }}>
                                         Event Requirements
                                     </span>
                                     <div style={{ marginTop: '8px', display: 'flex', flexDirection: 'column', gap: '8px' }}>
@@ -567,13 +608,13 @@ export default function EnquiriesPage() {
                                         </div>
                                         {selectedEnquiry.eventDate && (
                                             <div style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '0.88rem', color: '#333333' }}>
-                                                <Calendar size={14} color="#fcb318" />
+                                                <Calendar size={14} color="#FCB318" />
                                                 <span>Workdate: <strong>{selectedEnquiry.eventDate}</strong></span>
                                             </div>
                                         )}
                                         {selectedEnquiry.guestCount && (
                                             <div style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '0.88rem', color: '#333333' }}>
-                                                <Users size={14} color="#fcb318" />
+                                                <Users size={14} color="#FCB318" />
                                                 <span>Guest Count: <strong>{selectedEnquiry.guestCount} Pax</strong></span>
                                             </div>
                                         )}
@@ -591,17 +632,18 @@ export default function EnquiriesPage() {
                                         type="button"
                                         onClick={() => handleCopyDetails(selectedEnquiry.message || '')}
                                         style={{
-                                            background: '#fcb318',
+                                            background: '#FCB318',
                                             border: 'none',
                                             borderRadius: '6px',
                                             padding: '4px 12px',
                                             cursor: 'pointer',
                                             fontSize: '0.76rem',
-                                            fontWeight: 700,
+                                            fontWeight: 800,
                                             display: 'inline-flex',
                                             alignItems: 'center',
                                             gap: '5px',
-                                            color: '#111111'
+                                            color: '#000000',
+                                            boxShadow: '0 2px 6px rgba(252, 179, 24, 0.3)'
                                         }}
                                     >
                                         <Copy size={12} /> {copyStatus}
@@ -610,7 +652,7 @@ export default function EnquiriesPage() {
 
                                 <div style={{
                                     background: '#fdfaf5',
-                                    border: '1.5px solid rgba(252, 179, 24, 0.3)',
+                                    border: '1.5px solid rgba(252, 179, 24, 0.35)',
                                     borderRadius: '10px',
                                     padding: '16px',
                                     fontSize: '0.88rem',
@@ -647,7 +689,7 @@ export default function EnquiriesPage() {
                                             background: '#25D366',
                                             color: '#ffffff',
                                             padding: '8px 16px',
-                                            borderRadius: '8px',
+                                            borderRadius: '30px',
                                             fontSize: '0.85rem',
                                             fontWeight: 700,
                                             display: 'inline-flex',
@@ -664,9 +706,9 @@ export default function EnquiriesPage() {
                                         href={`tel:${modalPhone}`}
                                         style={{
                                             background: '#111111',
-                                            color: '#fcb318',
+                                            color: '#FCB318',
                                             padding: '8px 16px',
-                                            borderRadius: '8px',
+                                            borderRadius: '30px',
                                             fontSize: '0.85rem',
                                             fontWeight: 700,
                                             display: 'inline-flex',
@@ -687,8 +729,8 @@ export default function EnquiriesPage() {
                                     background: '#e5e0d8',
                                     color: '#111111',
                                     border: 'none',
-                                    borderRadius: '8px',
-                                    padding: '8px 18px',
+                                    borderRadius: '30px',
+                                    padding: '8px 20px',
                                     fontSize: '0.85rem',
                                     fontWeight: 700,
                                     cursor: 'pointer'
