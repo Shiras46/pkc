@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, useCallback } from "react";
+import { useEffect, useState, useCallback, useRef } from "react";
 import { 
     RefreshCw, Trash2, Phone, Eye, X, Copy, Check, 
     Calendar, Users, Mail, MapPin 
@@ -31,6 +31,8 @@ export default function EnquiriesPage() {
     const [selectedEnquiry, setSelectedEnquiry] = useState<Enquiry | null>(null);
     const [copyStatus, setCopyStatus] = useState("Copy Menu");
 
+    const tableRef = useRef<HTMLDivElement>(null);
+
     const loadEnquiries = useCallback(() => {
         setLoading(true);
         fetch("/api/admin/enquiries")
@@ -47,6 +49,13 @@ export default function EnquiriesPage() {
     useEffect(() => {
         loadEnquiries();
     }, [loadEnquiries]);
+
+    // Ensure table scroll starts at 0 (left-aligned)
+    useEffect(() => {
+        if (tableRef.current) {
+            tableRef.current.scrollLeft = 0;
+        }
+    }, [enquiries]);
 
     const handleStatusChange = async (id: string, newStatus: string) => {
         setUpdatingId(id);
@@ -136,30 +145,42 @@ export default function EnquiriesPage() {
 
     return (
         <div style={{ width: '100%', maxWidth: '100%', boxSizing: 'border-box' }}>
-            {/* Custom Scrollbar Styles */}
+            {/* Custom Scrollbar & Table Responsive Styles */}
             <style jsx global>{`
                 .enquiries-table-wrapper {
                     scrollbar-width: thin;
                     scrollbar-color: #FCB318 #fdfaf5;
                 }
                 .enquiries-table-wrapper::-webkit-scrollbar {
-                    height: 8px;
+                    height: 7px;
                 }
                 .enquiries-table-wrapper::-webkit-scrollbar-track {
                     background: #fdfaf5;
-                    border-radius: 8px;
+                    border-radius: 6px;
                 }
                 .enquiries-table-wrapper::-webkit-scrollbar-thumb {
                     background: #FCB318;
-                    border-radius: 8px;
+                    border-radius: 6px;
                 }
                 .enquiries-table-wrapper::-webkit-scrollbar-thumb:hover {
                     background: #e09e10;
                 }
+                .enquiries-table {
+                    width: 100%;
+                    border-collapse: collapse;
+                    text-align: left;
+                    table-layout: fixed;
+                }
+                @media (max-width: 860px) {
+                    .enquiries-table {
+                        min-width: 800px;
+                        table-layout: auto;
+                    }
+                }
             `}</style>
 
             {/* Header with PKC Brand Yellow Button & Badge */}
-            <div className={styles.header} style={{ marginBottom: '24px' }}>
+            <div className={styles.header} style={{ marginBottom: '22px' }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '15px' }}>
                     <h1 style={{ fontSize: '2rem', fontWeight: 800, margin: 0, color: '#111111' }}>
                         Enquiries
@@ -203,8 +224,9 @@ export default function EnquiriesPage() {
                 </button>
             </div>
 
-            {/* Full-Screen Scrollable Table Container */}
+            {/* Full-Screen Table Container (Fits screen 100%, scrolls smoothly on small screens) */}
             <div 
+                ref={tableRef}
                 className="enquiries-table-wrapper"
                 style={{
                     background: '#ffffff',
@@ -218,23 +240,16 @@ export default function EnquiriesPage() {
                     marginBottom: '35px'
                 }}
             >
-                <table 
-                    style={{
-                        width: '100%',
-                        minWidth: '1040px',
-                        borderCollapse: 'collapse',
-                        textAlign: 'left'
-                    }}
-                >
+                <table className="enquiries-table">
                     <thead>
                         <tr style={{ background: '#fdfaf5', borderBottom: '2.5px solid #FCB318' }}>
-                            <th style={{ padding: '16px 18px', fontSize: '0.82rem', fontWeight: 800, color: '#111', textTransform: 'uppercase', letterSpacing: '0.06em', width: '14%', minWidth: '130px' }}>Name</th>
-                            <th style={{ padding: '16px 18px', fontSize: '0.82rem', fontWeight: 800, color: '#111', textTransform: 'uppercase', letterSpacing: '0.06em', width: '16%', minWidth: '170px' }}>Contact</th>
-                            <th style={{ padding: '16px 18px', fontSize: '0.82rem', fontWeight: 800, color: '#111', textTransform: 'uppercase', letterSpacing: '0.06em', width: '22%', minWidth: '200px' }}>Service</th>
-                            <th style={{ padding: '16px 18px', fontSize: '0.82rem', fontWeight: 800, color: '#111', textTransform: 'uppercase', letterSpacing: '0.06em', width: '26%', minWidth: '240px' }}>Message & Details</th>
-                            <th style={{ padding: '16px 18px', fontSize: '0.82rem', fontWeight: 800, color: '#111', textTransform: 'uppercase', letterSpacing: '0.06em', width: '8%', minWidth: '95px' }}>Date</th>
-                            <th style={{ padding: '16px 18px', fontSize: '0.82rem', fontWeight: 800, color: '#111', textTransform: 'uppercase', letterSpacing: '0.06em', width: '8%', minWidth: '110px' }}>Status</th>
-                            <th style={{ padding: '16px 18px', fontSize: '0.82rem', fontWeight: 800, color: '#111', textTransform: 'uppercase', letterSpacing: '0.06em', width: '6%', minWidth: '85px', textAlign: 'center' }}>Action</th>
+                            <th style={{ padding: '14px 12px', fontSize: '0.8rem', fontWeight: 800, color: '#111', textTransform: 'uppercase', letterSpacing: '0.05em', width: '14%' }}>Name</th>
+                            <th style={{ padding: '14px 10px', fontSize: '0.8rem', fontWeight: 800, color: '#111', textTransform: 'uppercase', letterSpacing: '0.05em', width: '17%' }}>Contact</th>
+                            <th style={{ padding: '14px 10px', fontSize: '0.8rem', fontWeight: 800, color: '#111', textTransform: 'uppercase', letterSpacing: '0.05em', width: '20%' }}>Service</th>
+                            <th style={{ padding: '14px 10px', fontSize: '0.8rem', fontWeight: 800, color: '#111', textTransform: 'uppercase', letterSpacing: '0.05em', width: '24%' }}>Message & Details</th>
+                            <th style={{ padding: '14px 8px', fontSize: '0.8rem', fontWeight: 800, color: '#111', textTransform: 'uppercase', letterSpacing: '0.05em', width: '9%' }}>Date</th>
+                            <th style={{ padding: '14px 6px', fontSize: '0.8rem', fontWeight: 800, color: '#111', textTransform: 'uppercase', letterSpacing: '0.05em', width: '8%', textAlign: 'center' }}>Status</th>
+                            <th style={{ padding: '14px 6px', fontSize: '0.8rem', fontWeight: 800, color: '#111', textTransform: 'uppercase', letterSpacing: '0.05em', width: '8%', textAlign: 'center' }}>Action</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -255,17 +270,27 @@ export default function EnquiriesPage() {
                                     }}
                                     onMouseEnter={e => (e.currentTarget.style.background = '#fffdfa')}
                                     onMouseLeave={e => (e.currentTarget.style.background = 'transparent')}
-                                    title="Click to view complete details"
+                                    title="Click anywhere to view complete details"
                                 >
-                                    {/* 1. Name - Single Line */}
-                                    <td style={{ padding: '14px 18px', whiteSpace: 'nowrap', fontWeight: 700, color: '#111111', overflow: 'hidden', textOverflow: 'ellipsis', maxWidth: '140px' }}>
+                                    {/* 1. Name */}
+                                    <td 
+                                        style={{ 
+                                            padding: '13px 12px', 
+                                            whiteSpace: 'nowrap', 
+                                            fontWeight: 700, 
+                                            color: '#111111', 
+                                            overflow: 'hidden', 
+                                            textOverflow: 'ellipsis' 
+                                        }}
+                                        title={item.name}
+                                    >
                                         {item.name}
                                     </td>
 
-                                    {/* 2. Contact - Single Line */}
-                                    <td style={{ padding: '14px 18px', whiteSpace: 'nowrap' }}>
+                                    {/* 2. Contact */}
+                                    <td style={{ padding: '13px 10px', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
                                         {effectivePhone ? (
-                                            <div style={{ display: 'inline-flex', alignItems: 'center', gap: '8px', fontSize: '0.88rem', color: '#111' }}>
+                                            <div style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', fontSize: '0.86rem', color: '#111' }}>
                                                 <span style={{ fontWeight: 600 }}>{effectivePhone}</span>
                                                 <a
                                                     href={`tel:${effectivePhone}`}
@@ -273,7 +298,7 @@ export default function EnquiriesPage() {
                                                     title="Call client"
                                                     style={{ color: '#16a34a', display: 'inline-flex', padding: '2px' }}
                                                 >
-                                                    <Phone size={14} />
+                                                    <Phone size={13} />
                                                 </a>
                                                 {digits && (
                                                     <a
@@ -284,7 +309,7 @@ export default function EnquiriesPage() {
                                                         title="Chat on WhatsApp"
                                                         style={{ color: '#25D366', display: 'inline-flex', padding: '2px' }}
                                                     >
-                                                        <FaWhatsapp size={15} />
+                                                        <FaWhatsapp size={14} />
                                                     </a>
                                                 )}
                                             </div>
@@ -292,68 +317,80 @@ export default function EnquiriesPage() {
                                             <a 
                                                 href={`mailto:${item.email}`}
                                                 onClick={e => e.stopPropagation()}
-                                                style={{ color: '#946200', textDecoration: 'none', fontSize: '0.88rem', fontWeight: 600 }}
+                                                style={{ color: '#946200', textDecoration: 'none', fontSize: '0.84rem', fontWeight: 600, display: 'block', overflow: 'hidden', textOverflow: 'ellipsis' }}
+                                                title={item.email}
                                             >
                                                 {item.email}
                                             </a>
                                         ) : (
                                             <span style={{ color: '#aaaaaa', fontSize: '0.82rem', fontStyle: 'italic' }}>
-                                                No contact number
+                                                No contact
                                             </span>
                                         )}
                                     </td>
 
-                                    {/* 3. Service - Single Line */}
+                                    {/* 3. Service */}
                                     <td 
                                         style={{ 
-                                            padding: '14px 18px', 
+                                            padding: '13px 10px', 
                                             whiteSpace: 'nowrap', 
                                             overflow: 'hidden', 
                                             textOverflow: 'ellipsis', 
-                                            maxWidth: '220px',
                                             fontWeight: 600, 
-                                            color: '#111111' 
+                                            color: '#111111',
+                                            fontSize: '0.86rem' 
                                         }}
                                         title={item.service || item.eventType || 'General Inquiry'}
                                     >
                                         {item.service || item.eventType || 'General Inquiry'}
                                     </td>
 
-                                    {/* 4. Message & Details - Single Line */}
+                                    {/* 4. Message & Details */}
                                     <td 
                                         style={{ 
-                                            padding: '14px 18px', 
+                                            padding: '13px 10px', 
                                             whiteSpace: 'nowrap', 
                                             overflow: 'hidden', 
                                             textOverflow: 'ellipsis', 
-                                            maxWidth: '280px',
                                             color: '#555555', 
-                                            fontSize: '0.86rem' 
+                                            fontSize: '0.84rem' 
                                         }}
                                         title={item.message}
                                     >
                                         {item.message || 'No additional message'}
                                     </td>
 
-                                    {/* 5. Date - Single Line */}
-                                    <td style={{ padding: '14px 18px', whiteSpace: 'nowrap', color: '#666666', fontSize: '0.86rem' }}>
+                                    {/* 5. Date */}
+                                    <td 
+                                        style={{ 
+                                            padding: '13px 8px', 
+                                            whiteSpace: 'nowrap', 
+                                            overflow: 'hidden', 
+                                            textOverflow: 'ellipsis', 
+                                            color: '#666666', 
+                                            fontSize: '0.84rem' 
+                                        }}
+                                        title={item.date}
+                                    >
                                         {item.date}
                                     </td>
 
-                                    {/* 6. Status - PKC Brand Colors */}
-                                    <td style={{ padding: '14px 18px', whiteSpace: 'nowrap' }} onClick={e => e.stopPropagation()}>
+                                    {/* 6. Status */}
+                                    <td style={{ padding: '13px 6px', whiteSpace: 'nowrap', textAlign: 'center' }} onClick={e => e.stopPropagation()}>
                                         <select
                                             value={item.status || "New"}
                                             onChange={(e) => handleStatusChange(enquiryId, e.target.value)}
                                             disabled={updatingId === enquiryId}
                                             style={{
                                                 ...getStatusStyle(item.status || "New"),
-                                                padding: '4px 8px',
+                                                padding: '4px 6px',
                                                 borderRadius: '6px',
                                                 fontWeight: 700,
-                                                fontSize: '0.8rem',
+                                                fontSize: '0.76rem',
                                                 cursor: 'pointer',
-                                                outline: 'none'
+                                                outline: 'none',
+                                                maxWidth: '100%',
+                                                boxSizing: 'border-box'
                                             }}
                                         >
                                             <option value="New">New</option>
@@ -363,9 +400,9 @@ export default function EnquiriesPage() {
                                         </select>
                                     </td>
 
-                                    {/* 7. Action - PKC Signature Yellow Button */}
-                                    <td style={{ padding: '14px 18px', whiteSpace: 'nowrap', textAlign: 'center' }}>
-                                        <div style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
+                                    {/* 7. Action */}
+                                    <td style={{ padding: '13px 6px', whiteSpace: 'nowrap', textAlign: 'center' }}>
+                                        <div style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: '5px' }}>
                                             <button
                                                 type="button"
                                                 onClick={(e) => {
@@ -376,22 +413,22 @@ export default function EnquiriesPage() {
                                                     background: '#FCB318',
                                                     border: '1px solid #e09e10',
                                                     color: '#000000',
-                                                    borderRadius: '20px',
-                                                    padding: '5px 12px',
+                                                    borderRadius: '16px',
+                                                    padding: '4px 10px',
                                                     cursor: 'pointer',
                                                     display: 'inline-flex',
                                                     alignItems: 'center',
-                                                    gap: '4px',
-                                                    fontSize: '0.78rem',
+                                                    gap: '3px',
+                                                    fontSize: '0.76rem',
                                                     fontWeight: 800,
-                                                    boxShadow: '0 2px 6px rgba(252, 179, 24, 0.35)',
+                                                    boxShadow: '0 2px 5px rgba(252, 179, 24, 0.3)',
                                                     transition: 'all 0.15s ease'
                                                 }}
                                                 onMouseEnter={e => (e.currentTarget.style.background = '#e5a216')}
                                                 onMouseLeave={e => (e.currentTarget.style.background = '#FCB318')}
                                                 title="View Complete Enquiry Details"
                                             >
-                                                <Eye size={13} /> View
+                                                <Eye size={12} /> View
                                             </button>
                                             <button
                                                 type="button"
@@ -403,14 +440,14 @@ export default function EnquiriesPage() {
                                                     background: 'none', 
                                                     border: 'none', 
                                                     cursor: 'pointer', 
-                                                    padding: '4px', 
+                                                    padding: '3px', 
                                                     color: '#dc2626',
                                                     display: 'inline-flex',
                                                     alignItems: 'center'
                                                 }}
                                                 title="Delete Enquiry"
                                             >
-                                                <Trash2 size={15} />
+                                                <Trash2 size={14} />
                                             </button>
                                         </div>
                                     </td>
