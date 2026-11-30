@@ -32,6 +32,9 @@ export default function EnquiriesPage() {
     const [copyStatus, setCopyStatus] = useState("Copy Menu");
 
     const tableRef = useRef<HTMLDivElement>(null);
+    const modalOverlayRef = useRef<HTMLDivElement>(null);
+    const modalDialogRef = useRef<HTMLDivElement>(null);
+    const modalScrollRef = useRef<HTMLDivElement>(null);
     const [canScrollLeft, setCanScrollLeft] = useState(false);
     const [canScrollRight, setCanScrollRight] = useState(false);
 
@@ -79,6 +82,55 @@ export default function EnquiriesPage() {
             };
         }
     }, [checkScroll, enquiries]);
+
+    // Handle modal scrolling (mouse wheel anywhere inside modal, trackpad gestures, keyboard)
+    useEffect(() => {
+        if (!selectedEnquiry) return;
+
+        // Prevent background body from scrolling while modal is active
+        const originalOverflow = document.body.style.overflow;
+        document.body.style.overflow = 'hidden';
+
+        const overlay = modalOverlayRef.current;
+        const dialog = modalDialogRef.current;
+        const scrollBody = modalScrollRef.current;
+
+        // Focus scroll body so Up/Down arrow and PageUp/PageDown keys scroll immediately
+        if (scrollBody) {
+            scrollBody.focus({ preventScroll: true });
+        }
+
+        const handleWheel = (e: WheelEvent) => {
+            if (!scrollBody) return;
+            if (Math.abs(e.deltaY) > 0) {
+                e.preventDefault();
+                e.stopPropagation();
+                const delta = e.deltaMode === 1 
+                    ? e.deltaY * 36 
+                    : e.deltaMode === 2 
+                    ? e.deltaY * scrollBody.clientHeight 
+                    : e.deltaY;
+                scrollBody.scrollTop += delta;
+            }
+        };
+
+        if (dialog) {
+            dialog.addEventListener('wheel', handleWheel, { passive: false });
+        }
+        if (overlay) {
+            overlay.addEventListener('wheel', handleWheel, { passive: false });
+        }
+
+        return () => {
+            document.body.style.overflow = originalOverflow;
+            if (dialog) {
+                dialog.removeEventListener('wheel', handleWheel);
+            }
+            if (overlay) {
+                overlay.removeEventListener('wheel', handleWheel);
+            }
+        };
+    }, [selectedEnquiry]);
 
     const handleStatusChange = async (id: string, newStatus: string) => {
         setUpdatingId(id);
@@ -201,11 +253,10 @@ export default function EnquiriesPage() {
                     }
                 }
 
-                /* Modal Unified Smooth Scrollbar */
+                /* Modal Unified Scrollbar */
                 .modal-scroll-body {
                     scrollbar-width: thin;
                     scrollbar-color: #FCB318 #fdfaf5;
-                    scroll-behavior: smooth;
                 }
                 .modal-scroll-body::-webkit-scrollbar {
                     width: 8px;
@@ -560,6 +611,7 @@ export default function EnquiriesPage() {
             {/* FULL DETAILS MODAL - PKC Color Palette */}
             {selectedEnquiry && (
                 <div 
+                    ref={modalOverlayRef}
                     style={{
                         position: 'fixed',
                         inset: 0,
@@ -574,6 +626,7 @@ export default function EnquiriesPage() {
                     onClick={() => setSelectedEnquiry(null)}
                 >
                     <div 
+                        ref={modalDialogRef}
                         style={{
                             background: '#ffffff',
                             borderRadius: '16px',
@@ -644,13 +697,17 @@ export default function EnquiriesPage() {
 
                         {/* 2. Modal Body - Single Smooth Scroll Container */}
                         <div 
+                            ref={modalScrollRef}
+                            tabIndex={0}
                             className="modal-scroll-body"
                             style={{ 
                                 flex: 1,
                                 minHeight: 0,
                                 overflowY: 'auto', 
                                 overscrollBehavior: 'contain',
-                                padding: '20px 22px 40px 22px', 
+                                WebkitOverflowScrolling: 'touch',
+                                outline: 'none',
+                                padding: '20px 22px 60px 22px', 
                                 display: 'flex', 
                                 flexDirection: 'column', 
                                 gap: '18px'
