@@ -10,7 +10,14 @@ export default function QuotePopup() {
     const pathname = usePathname();
     const isAdmin = pathname?.startsWith("/admin");
     const [isOpen, setIsOpen] = useState(false);
-    const [formData, setFormData] = useState({ name: "", phone: "", service: "Wedding Catering" });
+    const [formData, setFormData] = useState({ 
+        name: "", 
+        phone: "", 
+        service: "Wedding Catering",
+        pax: "",
+        workDate: "",
+        auditorium: ""
+    });
     const [status, setStatus] = useState<"idle" | "submitting" | "success">("idle");
 
     useEffect(() => {
@@ -33,7 +40,12 @@ export default function QuotePopup() {
         try {
             // 1. Open WhatsApp immediately with quote request details
             const whatsappNumber = process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || "918138002333";
-            const message = `*New Quote Request*\n\nName: ${formData.name}\nPhone: ${formData.phone}\nService Required: ${formData.service}\n\nSubmitted from Website Quote Popup`;
+            let message = `*New Quote Request*\n\nName: ${formData.name}\nPhone: ${formData.phone}\nService Required: ${formData.service}`;
+            if (formData.pax) message += `\nPax (Guests): ${formData.pax}`;
+            if (formData.workDate) message += `\nWorkdate (Event Date): ${formData.workDate}`;
+            if (formData.auditorium) message += `\nAuditorium / Venue: ${formData.auditorium}`;
+            message += `\n\nSubmitted from Website Quote Popup`;
+
             const encodedMessage = encodeURIComponent(message);
             const whatsappUrl = `https://wa.me/${whatsappNumber}?text=${encodedMessage}`;
             window.open(whatsappUrl, '_blank');
@@ -46,8 +58,11 @@ export default function QuotePopup() {
                     body: JSON.stringify({
                         name: formData.name,
                         phone: formData.phone,
-                        service: formData.service,
-                        message: "Submitted from Website Quote Popup"
+                        service: `${formData.service}${formData.pax ? ` (${formData.pax} Pax)` : ''}${formData.auditorium ? ` - ${formData.auditorium}` : ''}`,
+                        eventType: formData.service,
+                        eventDate: formData.workDate,
+                        guestCount: formData.pax ? Number(formData.pax) : undefined,
+                        message: `Pax: ${formData.pax || 'N/A'} | Workdate: ${formData.workDate || 'N/A'} | Auditorium: ${formData.auditorium || 'N/A'}\nSubmitted from Website Quote Popup`
                     }),
                     keepalive: true
                 });
@@ -64,7 +79,7 @@ export default function QuotePopup() {
             setTimeout(() => {
                 setIsOpen(false);
                 setStatus("idle");
-                setFormData({ name: "", phone: "", service: "Wedding Catering" });
+                setFormData({ name: "", phone: "", service: "Wedding Catering", pax: "", workDate: "", auditorium: "" });
             }, 3000);
         } catch (error) {
             console.error("Popup submit error:", error);
@@ -107,7 +122,7 @@ export default function QuotePopup() {
                                 Thank you! We will contact you shortly.
                             </div>
                         ) : (
-                            <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '15px' }}>
+                            <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
                                 <div>
                                     <label style={labelStyle} htmlFor="popup-name">Your Name</label>
                                     <input 
@@ -144,6 +159,38 @@ export default function QuotePopup() {
                                         <option>Private Celebrations</option>
                                     </select>
                                 </div>
+                                <div>
+                                    <label style={labelStyle} htmlFor="popup-pax">Pax (Guest Count)</label>
+                                    <input 
+                                        id="popup-pax"
+                                        type="number" 
+                                        placeholder="Pax (Guest Count, e.g. 500)" 
+                                        style={inputStyle} 
+                                        value={formData.pax}
+                                        onChange={e => setFormData({...formData, pax: e.target.value})}
+                                    />
+                                </div>
+                                <div>
+                                    <label style={labelStyle} htmlFor="popup-date">Event Date</label>
+                                    <input 
+                                        id="popup-date"
+                                        type="date" 
+                                        style={inputStyle} 
+                                        value={formData.workDate}
+                                        onChange={e => setFormData({...formData, workDate: e.target.value})}
+                                    />
+                                </div>
+                                <div>
+                                    <label style={labelStyle} htmlFor="popup-auditorium">Auditorium / Venue</label>
+                                    <input 
+                                        id="popup-auditorium"
+                                        type="text" 
+                                        placeholder="Auditorium / Venue" 
+                                        style={inputStyle} 
+                                        value={formData.auditorium}
+                                        onChange={e => setFormData({...formData, auditorium: e.target.value})}
+                                    />
+                                </div>
                                 <button 
                                     type="submit" 
                                     style={submitBtnStyle}
@@ -179,6 +226,8 @@ const modalStyle: React.CSSProperties = {
     padding: '30px',
     width: '100%',
     maxWidth: '450px',
+    maxHeight: '90vh',
+    overflowY: 'auto',
     position: 'relative',
     boxShadow: '0 20px 50px rgba(0,0,0,0.2)'
 };
@@ -203,10 +252,10 @@ const labelStyle: React.CSSProperties = {
 
 const inputStyle: React.CSSProperties = {
     width: '100%',
-    padding: '12px 15px',
+    padding: '10px 14px',
     borderRadius: '8px',
     border: '1px solid #ddd',
-    fontSize: '1rem',
+    fontSize: '0.95rem',
     background: '#fafafa',
     transition: 'border-color 0.3s'
 };

@@ -125,9 +125,7 @@ export default function QuoteModal({ isOpen, onClose }: QuoteModalProps) {
                                     <div className={styles.inputGroup}>
                                         <input 
                                             type="number" 
-                                            min="25"
                                             placeholder="Pax (Guest Count, e.g. 500)" 
-                                            required
                                             value={formData.pax}
                                             onChange={e => setFormData({...formData, pax: e.target.value})}
                                             aria-label="Pax (Guest Count)"
@@ -137,7 +135,6 @@ export default function QuoteModal({ isOpen, onClose }: QuoteModalProps) {
                                         <input 
                                             type="date" 
                                             placeholder="Workdate (Event Date)" 
-                                            required
                                             value={formData.workDate}
                                             onChange={e => setFormData({...formData, workDate: e.target.value})}
                                             aria-label="Workdate (Event Date)"
@@ -146,8 +143,7 @@ export default function QuoteModal({ isOpen, onClose }: QuoteModalProps) {
                                     <div className={styles.inputGroup}>
                                         <input 
                                             type="text" 
-                                            placeholder="Auditorium / Venue (e.g. Lulu Ballroom)" 
-                                            required
+                                            placeholder="Auditorium / Venue" 
                                             value={formData.auditorium}
                                             onChange={e => setFormData({...formData, auditorium: e.target.value})}
                                             aria-label="Auditorium / Venue"
