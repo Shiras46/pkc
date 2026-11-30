@@ -152,6 +152,7 @@ export async function POST(request: Request) {
                             accessKeyId,
                             secretAccessKey,
                         },
+                        maxAttempts: 1,
                     });
                     const key = `uploads/videos/${fileName}`;
 
@@ -161,7 +162,7 @@ export async function POST(request: Request) {
                         Body: rawBuffer,
                         ContentType: contentType,
                         CacheControl: 'public, max-age=31536000, immutable',
-                    }));
+                    }), { abortSignal: AbortSignal.timeout(30000) });
 
                     const url = `https://${bucket}.s3.${region}.amazonaws.com/${key}`;
                     return NextResponse.json({
@@ -201,6 +202,7 @@ export async function POST(request: Request) {
                             accessKeyId,
                             secretAccessKey,
                         },
+                        maxAttempts: 1,
                     });
                     const key = `uploads/${fileName}`;
 
@@ -210,7 +212,7 @@ export async function POST(request: Request) {
                         Body: rawBuffer,
                         ContentType: contentType,
                         CacheControl: 'public, max-age=31536000, immutable',
-                    }));
+                    }), { abortSignal: AbortSignal.timeout(10000) });
 
                     const url = `https://${bucket}.s3.${region}.amazonaws.com/${key}`;
                     return NextResponse.json({
@@ -234,34 +236,41 @@ export async function POST(request: Request) {
         }
 
         // Support all raster images (JPEG, PNG, WebP, AVIF, HEIC, TIFF, BMP, JFIF, ICO, animated GIF, RAW):
-        // 1. .rotate() auto-orients camera/mobile photos based on EXIF metadata
-        // 2. .resize() downscales extra-large/high-res photos (max 2560px) without enlarging smaller images
-        // 3. .webp() automatically compresses and converts to modern WebP format (preserves animation for GIFs)
+        // 1. If already converted to WebP by client, bypass heavy re-compression (0ms server CPU)
+        // 2. Otherwise downscale to 2048px with fast WebP encoding (effort: 2, 5x faster than effort: 4)
         let finalBuffer: Buffer;
         let finalExt = 'webp';
         let finalContentType = 'image/webp';
 
-        try {
-            const webpRaw = await sharp(rawBuffer, { animated: isGif, failOn: 'none' })
-                .rotate()
-                .resize({
-                    width: 2560,
-                    height: 2560,
-                    fit: 'inside',
-                    withoutEnlargement: true,
-                })
-                .webp({ quality: 80, effort: 4 })
-                .toBuffer();
+        const isClientWebp = (file.type === 'image/webp' || /\.webp$/i.test(file.name)) && rawBuffer.length <= 4 * 1024 * 1024;
 
-            finalBuffer = toStandardBuffer(webpRaw);
+        if (isClientWebp && !isGif) {
+            finalBuffer = rawBuffer;
             finalExt = 'webp';
             finalContentType = 'image/webp';
-        } catch (sharpErr) {
-            console.warn('Sharp conversion fallback to raw image buffer:', sharpErr);
-            finalBuffer = rawBuffer;
-            const extMatch = file.name.match(/\.([a-zA-Z0-9]+)$/);
-            finalExt = extMatch ? extMatch[1].toLowerCase() : (file.type ? file.type.split('/')[1] || 'png' : 'png');
-            finalContentType = file.type || `image/${finalExt}`;
+        } else {
+            try {
+                const webpRaw = await sharp(rawBuffer, { animated: isGif, failOn: 'none' })
+                    .rotate()
+                    .resize({
+                        width: 2048,
+                        height: 2048,
+                        fit: 'inside',
+                        withoutEnlargement: true,
+                    })
+                    .webp({ quality: 80, effort: 2 })
+                    .toBuffer();
+
+                finalBuffer = toStandardBuffer(webpRaw);
+                finalExt = 'webp';
+                finalContentType = 'image/webp';
+            } catch (sharpErr) {
+                console.warn('Sharp conversion fallback to raw image buffer:', sharpErr);
+                finalBuffer = rawBuffer;
+                const extMatch = file.name.match(/\.([a-zA-Z0-9]+)$/);
+                finalExt = extMatch ? extMatch[1].toLowerCase() : (file.type ? file.type.split('/')[1] || 'png' : 'png');
+                finalContentType = file.type || `image/${finalExt}`;
+            }
         }
 
         // Extract base filename without extension and append appropriate extension
@@ -278,6 +287,7 @@ export async function POST(request: Request) {
                         accessKeyId,
                         secretAccessKey,
                     },
+                    maxAttempts: 1,
                 });
                 const key = `uploads/${fileName}`;
 
@@ -287,7 +297,7 @@ export async function POST(request: Request) {
                     Body: finalBuffer,
                     ContentType: finalContentType,
                     CacheControl: 'public, max-age=31536000, immutable',
-                }));
+                }), { abortSignal: AbortSignal.timeout(10000) });
 
                 const url = `https://${bucket}.s3.${region}.amazonaws.com/${key}`;
                 return NextResponse.json({
@@ -297,7 +307,7 @@ export async function POST(request: Request) {
                     compressedSize: finalBuffer.length,
                 });
             } catch (s3Err) {
-                console.warn('S3 image upload failed, falling back to local filesystem:', s3Err);
+                console.warn('S3 image upload failed or timed out, falling back to local filesystem:', s3Err);
             }
         }
 

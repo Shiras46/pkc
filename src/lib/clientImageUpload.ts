@@ -21,8 +21,8 @@ export interface WebPConversionResult {
  */
 export async function convertImageToWebP(
     file: File,
-    maxWidth = 2560,
-    maxHeight = 2560,
+    maxWidth = 2048,
+    maxHeight = 2048,
     quality = 0.85
 ): Promise<WebPConversionResult> {
     const originalSize = file.size;
@@ -53,6 +53,63 @@ export async function convertImageToWebP(
         };
     }
 
+    // High performance off-thread bitmap decoding (handles huge DSLR / Sony DSC photos smoothly)
+    if (typeof createImageBitmap === 'function') {
+        try {
+            const bitmap = await createImageBitmap(file);
+            let { width, height } = bitmap;
+            if (width > maxWidth || height > maxHeight) {
+                if (width / maxWidth > height / maxHeight) {
+                    height = Math.round((height * maxWidth) / width);
+                    width = maxWidth;
+                } else {
+                    width = Math.round((width * maxHeight) / height);
+                    height = maxHeight;
+                }
+            }
+
+            const canvas = document.createElement('canvas');
+            canvas.width = Math.max(1, width);
+            canvas.height = Math.max(1, height);
+            const ctx = canvas.getContext('2d');
+
+            if (ctx) {
+                ctx.drawImage(bitmap, 0, 0, width, height);
+                bitmap.close();
+
+                const blob = await new Promise<Blob | null>((res) => {
+                    canvas.toBlob((b) => {
+                        if (b) return res(b);
+                        // Fallback to jpeg if webp canvas encoding returns null
+                        canvas.toBlob((jb) => res(jb), 'image/jpeg', quality);
+                    }, 'image/webp', quality);
+                });
+
+                if (blob) {
+                    const isWebp = blob.type === 'image/webp';
+                    const ext = isWebp ? 'webp' : 'jpg';
+                    const baseName = file.name.substring(0, file.name.lastIndexOf('.')) || file.name;
+                    const cleanName = baseName.replace(/[^a-zA-Z0-9_-]/g, '') || 'image';
+                    const convertedFile = new File([blob], `${cleanName}.${ext}`, { type: blob.type });
+                    const previewUrl = URL.createObjectURL(convertedFile);
+                    const webpSize = blob.size;
+                    const saved = originalSize > 0 ? Math.max(0, Math.round(((originalSize - webpSize) / originalSize) * 100)) : 0;
+
+                    return {
+                        file: convertedFile,
+                        previewUrl,
+                        originalSize,
+                        webpSize,
+                        savedPercent: saved,
+                    };
+                }
+            }
+        } catch (bitmapErr) {
+            console.warn('createImageBitmap conversion failed, falling back to standard Image:', bitmapErr);
+        }
+    }
+
+    // Standard HTMLImageElement fallback
     return new Promise((resolve) => {
         const img = new Image();
         const objectUrl = URL.createObjectURL(file);
@@ -77,7 +134,6 @@ export async function convertImageToWebP(
             const ctx = canvas.getContext('2d');
 
             if (!ctx) {
-                // Fallback if canvas context fails
                 return resolve({
                     file,
                     previewUrl: URL.createObjectURL(file),
@@ -93,13 +149,29 @@ export async function convertImageToWebP(
             canvas.toBlob(
                 (blob) => {
                     if (!blob) {
-                        return resolve({
-                            file,
-                            previewUrl: URL.createObjectURL(file),
-                            originalSize,
-                            webpSize: originalSize,
-                            savedPercent: 0,
-                        });
+                        // Fallback to jpeg if webp canvas encoding fails
+                        canvas.toBlob((fallbackBlob) => {
+                            if (!fallbackBlob) {
+                                return resolve({
+                                    file,
+                                    previewUrl: URL.createObjectURL(file),
+                                    originalSize,
+                                    webpSize: originalSize,
+                                    savedPercent: 0,
+                                });
+                            }
+                            const baseName = file.name.substring(0, file.name.lastIndexOf('.')) || file.name;
+                            const cleanName = baseName.replace(/[^a-zA-Z0-9_-]/g, '') || 'image';
+                            const fallbackFile = new File([fallbackBlob], `${cleanName}.jpg`, { type: 'image/jpeg' });
+                            return resolve({
+                                file: fallbackFile,
+                                previewUrl: URL.createObjectURL(fallbackFile),
+                                originalSize,
+                                webpSize: fallbackBlob.size,
+                                savedPercent: originalSize > 0 ? Math.max(0, Math.round(((originalSize - fallbackBlob.size) / originalSize) * 100)) : 0,
+                            });
+                        }, 'image/jpeg', quality);
+                        return;
                     }
 
                     const baseName = file.name.substring(0, file.name.lastIndexOf('.')) || file.name;
@@ -168,8 +240,8 @@ export async function uploadFileSafely(file: File): Promise<{
                 throw new Error('The uploaded file exceeds the server size limit. Please choose a smaller image.');
             } else if (res.status === 401) {
                 throw new Error('Your admin session has expired. Please refresh the page and log in again.');
-            } else if (res.status === 502 || res.status === 504) {
-                throw new Error('The server is temporarily busy or unreachable. Please try again in a few moments.');
+            } else if (res.status === 502 || res.status === 504 || res.status === 524) {
+                throw new Error('Upload request timed out on the network. The image is now optimized—please click Upload again.');
             } else {
                 throw new Error(`Upload failed with server status ${res.status}.`);
             }

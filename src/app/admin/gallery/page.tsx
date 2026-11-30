@@ -27,6 +27,8 @@ export default function AdminGallery() {
     const [customCategory, setCustomCategory] = useState<string>("");
     const [altTag, setAltTag] = useState<string>("");
     const [uploading, setUploading] = useState<boolean>(false);
+    const [converting, setConverting] = useState<boolean>(false);
+    const [conversionStats, setConversionStats] = useState<{ originalMB: string; newKB: number; saved: number } | null>(null);
     const [statusMessage, setStatusMessage] = useState<{ type: "success" | "error"; text: string } | null>(null);
 
     // Edit Alt state
@@ -57,14 +59,26 @@ export default function AdminGallery() {
     const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
         if (e.target.files && e.target.files[0]) {
             const selectedFile = e.target.files[0];
+            setConverting(true);
+            setStatusMessage(null);
+            setConversionStats(null);
             try {
                 const res = await convertImageToWebP(selectedFile);
                 setFile(res.file);
                 setPreviewUrl(res.previewUrl);
+                if (res.savedPercent > 0) {
+                    setConversionStats({
+                        originalMB: (res.originalSize / (1024 * 1024)).toFixed(1),
+                        newKB: Math.round(res.webpSize / 1024),
+                        saved: res.savedPercent,
+                    });
+                }
             } catch (convErr) {
                 console.warn("Gallery client conversion fallback:", convErr);
                 setFile(selectedFile);
                 setPreviewUrl(URL.createObjectURL(selectedFile));
+            } finally {
+                setConverting(false);
             }
         }
     };
@@ -106,6 +120,7 @@ export default function AdminGallery() {
             setFile(null);
             setPreviewUrl("");
             setAltTag("");
+            setConversionStats(null);
             setStatusMessage({ type: "success", text: "Image successfully converted to WebP format & added to gallery!" });
             fetchGalleryItems();
         } catch (err) {
@@ -210,6 +225,16 @@ export default function AdminGallery() {
                                 required
                                 className={styles.fileInput}
                             />
+                            {converting && (
+                                <p style={{ marginTop: '6px', fontSize: '0.82rem', color: '#946200', fontWeight: 700 }}>
+                                    ⏳ Optimizing image into fast WebP format...
+                                </p>
+                            )}
+                            {!converting && conversionStats && (
+                                <p style={{ marginTop: '6px', fontSize: '0.82rem', color: '#16a34a', fontWeight: 700 }}>
+                                    ✓ Compressed from {conversionStats.originalMB} MB to {conversionStats.newKB} KB ({conversionStats.saved}% smaller) for instant upload!
+                                </p>
+                            )}
                             <p className={styles.hint}>
                                 <Check size={14} style={{ display: "inline", marginRight: "4px", color: "#fcb318" }} />
                                 Supports images of any size or resolution (JPG, PNG, GIF, WebP). Automatically resizes, compresses, and converts to WebP.
@@ -273,11 +298,11 @@ export default function AdminGallery() {
                     <div className={styles.formActions}>
                         <button
                             type="submit"
-                            disabled={uploading}
+                            disabled={uploading || converting}
                             className={styles.submitBtn}
                         >
                             <Upload size={18} />
-                            {uploading ? "Converting to WebP & Uploading..." : "Upload & Save Image"}
+                            {converting ? "Optimizing image..." : uploading ? "Uploading..." : "Upload & Save Image"}
                         </button>
                     </div>
                 </form>
