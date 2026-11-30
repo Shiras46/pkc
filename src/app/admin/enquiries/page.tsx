@@ -3,7 +3,7 @@
 import { useEffect, useState, useCallback, useRef } from "react";
 import { 
     RefreshCw, Trash2, Phone, Eye, X, Copy, Check, 
-    Calendar, Users, Mail, MapPin 
+    Calendar, Users, Mail, MapPin, ChevronLeft, ChevronRight
 } from "lucide-react";
 import { FaWhatsapp } from "react-icons/fa";
 import styles from "../blog/BlogManagement.module.css";
@@ -32,6 +32,21 @@ export default function EnquiriesPage() {
     const [copyStatus, setCopyStatus] = useState("Copy Menu");
 
     const tableRef = useRef<HTMLDivElement>(null);
+    const [canScrollLeft, setCanScrollLeft] = useState(false);
+    const [canScrollRight, setCanScrollRight] = useState(false);
+
+    const checkScroll = useCallback(() => {
+        if (!tableRef.current) return;
+        const { scrollLeft, scrollWidth, clientWidth } = tableRef.current;
+        setCanScrollLeft(scrollLeft > 5);
+        setCanScrollRight(scrollLeft < scrollWidth - clientWidth - 5);
+    }, []);
+
+    const scrollTable = (direction: 'left' | 'right') => {
+        if (!tableRef.current) return;
+        const offset = direction === 'left' ? -350 : 350;
+        tableRef.current.scrollBy({ left: offset, behavior: 'smooth' });
+    };
 
     const loadEnquiries = useCallback(() => {
         setLoading(true);
@@ -50,12 +65,20 @@ export default function EnquiriesPage() {
         loadEnquiries();
     }, [loadEnquiries]);
 
-    // Ensure table scroll starts at 0 (left-aligned)
+    // Ensure table scroll starts at 0 (left-aligned) & monitor scroll position
     useEffect(() => {
-        if (tableRef.current) {
-            tableRef.current.scrollLeft = 0;
+        const el = tableRef.current;
+        if (el) {
+            el.scrollLeft = 0;
+            checkScroll();
+            el.addEventListener('scroll', checkScroll, { passive: true });
+            window.addEventListener('resize', checkScroll);
+            return () => {
+                el.removeEventListener('scroll', checkScroll);
+                window.removeEventListener('resize', checkScroll);
+            };
         }
-    }, [enquiries]);
+    }, [checkScroll, enquiries]);
 
     const handleStatusChange = async (id: string, newStatus: string) => {
         setUpdatingId(id);
@@ -152,7 +175,7 @@ export default function EnquiriesPage() {
                     scrollbar-color: #FCB318 #fdfaf5;
                 }
                 .enquiries-table-wrapper::-webkit-scrollbar {
-                    height: 7px;
+                    height: 8px;
                 }
                 .enquiries-table-wrapper::-webkit-scrollbar-track {
                     background: #fdfaf5;
@@ -177,9 +200,30 @@ export default function EnquiriesPage() {
                         table-layout: auto;
                     }
                 }
+
+                /* Modal Unified Smooth Scrollbar */
+                .modal-scroll-body {
+                    scrollbar-width: thin;
+                    scrollbar-color: #FCB318 #fdfaf5;
+                    scroll-behavior: smooth;
+                }
+                .modal-scroll-body::-webkit-scrollbar {
+                    width: 8px;
+                }
+                .modal-scroll-body::-webkit-scrollbar-track {
+                    background: #fdfaf5;
+                    border-radius: 6px;
+                }
+                .modal-scroll-body::-webkit-scrollbar-thumb {
+                    background: #FCB318;
+                    border-radius: 6px;
+                }
+                .modal-scroll-body::-webkit-scrollbar-thumb:hover {
+                    background: #e09e10;
+                }
             `}</style>
 
-            {/* Header with PKC Brand Yellow Button & Badge */}
+            {/* Header with PKC Brand Yellow Button, Scroll Controls & Badge */}
             <div className={styles.header} style={{ marginBottom: '22px' }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '15px' }}>
                     <h1 style={{ fontSize: '2rem', fontWeight: 800, margin: 0, color: '#111111' }}>
@@ -198,30 +242,83 @@ export default function EnquiriesPage() {
                     </span>
                 </div>
 
-                <button
-                    onClick={loadEnquiries}
-                    style={{ 
-                        background: '#FCB318', 
-                        color: '#000000', 
-                        border: 'none', 
-                        borderRadius: '30px',
-                        padding: '10px 24px',
-                        fontWeight: 800,
-                        fontSize: '0.88rem',
-                        cursor: 'pointer',
-                        display: 'inline-flex',
-                        alignItems: 'center',
-                        gap: '8px',
-                        boxShadow: '0 4px 14px rgba(252, 179, 24, 0.35)',
-                        transition: 'all 0.2s ease'
-                    }}
-                    onMouseEnter={e => (e.currentTarget.style.background = '#e5a216')}
-                    onMouseLeave={e => (e.currentTarget.style.background = '#FCB318')}
-                    title="Refresh enquiries"
-                >
-                    <RefreshCw size={15} className={loading ? styles.rotating : ''} />
-                    Refresh
-                </button>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+                    {(canScrollLeft || canScrollRight) && (
+                        <div style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
+                            <button
+                                type="button"
+                                onClick={() => scrollTable('left')}
+                                disabled={!canScrollLeft}
+                                style={{
+                                    background: canScrollLeft ? '#FCB318' : '#f5efe4',
+                                    color: canScrollLeft ? '#000000' : '#b5ad9e',
+                                    border: 'none',
+                                    borderRadius: '20px',
+                                    padding: '8px 14px',
+                                    fontWeight: 800,
+                                    fontSize: '0.8rem',
+                                    cursor: canScrollLeft ? 'pointer' : 'default',
+                                    display: 'inline-flex',
+                                    alignItems: 'center',
+                                    gap: '3px',
+                                    boxShadow: canScrollLeft ? '0 2px 6px rgba(252, 179, 24, 0.3)' : 'none',
+                                    transition: 'all 0.15s ease'
+                                }}
+                                title="Scroll table left"
+                            >
+                                <ChevronLeft size={15} /> Left
+                            </button>
+                            <button
+                                type="button"
+                                onClick={() => scrollTable('right')}
+                                disabled={!canScrollRight}
+                                style={{
+                                    background: canScrollRight ? '#FCB318' : '#f5efe4',
+                                    color: canScrollRight ? '#000000' : '#b5ad9e',
+                                    border: 'none',
+                                    borderRadius: '20px',
+                                    padding: '8px 14px',
+                                    fontWeight: 800,
+                                    fontSize: '0.8rem',
+                                    cursor: canScrollRight ? 'pointer' : 'default',
+                                    display: 'inline-flex',
+                                    alignItems: 'center',
+                                    gap: '3px',
+                                    boxShadow: canScrollRight ? '0 2px 6px rgba(252, 179, 24, 0.3)' : 'none',
+                                    transition: 'all 0.15s ease'
+                                }}
+                                title="Scroll table right"
+                            >
+                                Right <ChevronRight size={15} />
+                            </button>
+                        </div>
+                    )}
+
+                    <button
+                        onClick={loadEnquiries}
+                        style={{ 
+                            background: '#FCB318', 
+                            color: '#000000', 
+                            border: 'none', 
+                            borderRadius: '30px',
+                            padding: '10px 24px',
+                            fontWeight: 800,
+                            fontSize: '0.88rem',
+                            cursor: 'pointer',
+                            display: 'inline-flex',
+                            alignItems: 'center',
+                            gap: '8px',
+                            boxShadow: '0 4px 14px rgba(252, 179, 24, 0.35)',
+                            transition: 'all 0.2s ease'
+                        }}
+                        onMouseEnter={e => (e.currentTarget.style.background = '#e5a216')}
+                        onMouseLeave={e => (e.currentTarget.style.background = '#FCB318')}
+                        title="Refresh enquiries"
+                    >
+                        <RefreshCw size={15} className={loading ? styles.rotating : ''} />
+                        Refresh
+                    </button>
+                </div>
             </div>
 
             {/* Full-Screen Table Container (Fits screen 100%, scrolls smoothly on small screens) */}
@@ -493,6 +590,7 @@ export default function EnquiriesPage() {
                     >
                         {/* Modal Header */}
                         <div style={{
+                            flexShrink: 0,
                             padding: '20px 24px',
                             borderBottom: '2.5px solid #FCB318',
                             display: 'flex',
@@ -542,8 +640,20 @@ export default function EnquiriesPage() {
                             </div>
                         </div>
 
-                        {/* Modal Body */}
-                        <div style={{ padding: '24px', overflowY: 'auto', display: 'flex', flexDirection: 'column', gap: '20px' }}>
+                        {/* Modal Body - Unified Smooth Single Scroll Container */}
+                        <div 
+                            className="modal-scroll-body"
+                            style={{ 
+                                flex: 1,
+                                minHeight: 0,
+                                padding: '24px', 
+                                overflowY: 'auto', 
+                                overscrollBehavior: 'contain',
+                                display: 'flex', 
+                                flexDirection: 'column', 
+                                gap: '20px' 
+                            }}
+                        >
                             {/* Client & Event Info Cards */}
                             <div style={{
                                 display: 'grid',
@@ -681,14 +791,12 @@ export default function EnquiriesPage() {
                                     background: '#fdfaf5',
                                     border: '1.5px solid rgba(252, 179, 24, 0.35)',
                                     borderRadius: '10px',
-                                    padding: '16px',
-                                    fontSize: '0.88rem',
-                                    lineHeight: 1.6,
+                                    padding: '18px 20px',
+                                    fontSize: '0.9rem',
+                                    lineHeight: 1.65,
                                     color: '#111111',
                                     whiteSpace: 'pre-wrap',
-                                    wordBreak: 'break-word',
-                                    maxHeight: '340px',
-                                    overflowY: 'auto'
+                                    wordBreak: 'break-word'
                                 }}>
                                     {selectedEnquiry.message || 'No additional message provided.'}
                                 </div>
@@ -697,6 +805,7 @@ export default function EnquiriesPage() {
 
                         {/* Modal Footer */}
                         <div style={{
+                            flexShrink: 0,
                             padding: '16px 24px',
                             borderTop: '1px solid #f0ede6',
                             background: '#fdfaf5',
