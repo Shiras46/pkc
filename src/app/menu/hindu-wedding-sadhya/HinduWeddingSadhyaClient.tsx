@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { ChevronLeft, Copy, Users, Calendar, MapPin } from "lucide-react";
+import { ChevronLeft, Copy, Users, Calendar, MapPin, User, Phone } from "lucide-react";
 import { FaWhatsapp } from "react-icons/fa";
 import styles from "./HinduWeddingSadhya.module.css";
 import { SADHYA_FLOW_PACKAGES, SadhyaPackageFlow } from "./sadhyaData";
@@ -15,6 +15,8 @@ export default function HinduWeddingSadhyaClient() {
     const [selectedPkgKey, setSelectedPkgKey] = useState<string>("executive");
     const [copyStatus, setCopyStatus] = useState<string>("Copy Menu Text");
     const [isQuoteOpen, setIsQuoteOpen] = useState(false);
+    const [name, setName] = useState("");
+    const [phone, setPhone] = useState("");
     const [pax, setPax] = useState("");
     const [workDate, setWorkDate] = useState("");
     const [auditorium, setAuditorium] = useState("");
@@ -26,8 +28,10 @@ export default function HinduWeddingSadhyaClient() {
         let text = `*PKC Events – ${activePkg.title}*\n`;
         text += `${activePkg.subtitle}\n\n`;
 
-        if (pax || workDate || auditorium) {
-            text += `*Event Details:*\n`;
+        if (name || phone || pax || workDate || auditorium) {
+            text += `*Client & Event Details:*\n`;
+            if (name) text += `• Name: ${name}\n`;
+            if (phone) text += `• Phone: ${phone}\n`;
             if (pax) text += `• Pax: ${pax}\n`;
             if (workDate) text += `• Workdate: ${workDate}\n`;
             if (auditorium) text += `• Auditorium: ${auditorium}\n\n`;
@@ -63,25 +67,23 @@ export default function HinduWeddingSadhyaClient() {
         const text = encodeURIComponent(generateMenuText());
         window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${text}`, "_blank");
 
-        if (pax || workDate || auditorium) {
-            try {
-                await fetch("/api/enquiries", {
-                    method: "POST",
-                    headers: { "Content-Type": "application/json" },
-                    body: JSON.stringify({
-                        name: "Website Sadhya Inquiry",
-                        phone: "",
-                        service: `Hindu Wedding Sadhya - ${activePkg.title} (${pax || "N/A"} Pax - ${auditorium || "N/A"})`,
-                        eventType: "Hindu Wedding Sadhya",
-                        eventDate: workDate,
-                        guestCount: pax ? Number(pax) : undefined,
-                        message: `Pax: ${pax || "N/A"} | Workdate: ${workDate || "N/A"} | Auditorium: ${auditorium || "N/A"}\n\n${generateMenuText()}`
-                    }),
-                    keepalive: true
-                });
-            } catch (e) {
-                console.error("Enquiry log error:", e);
-            }
+        try {
+            await fetch("/api/enquiries", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                    name: name.trim() || "Website Sadhya Guest",
+                    phone: phone.trim(),
+                    service: `Hindu Wedding Sadhya - ${activePkg.title}${pax ? ` (${pax} Pax)` : ""}${auditorium ? ` - ${auditorium}` : ""}`,
+                    eventType: "Hindu Wedding Sadhya",
+                    eventDate: workDate,
+                    guestCount: pax ? Number(pax) : undefined,
+                    message: `Client: ${name.trim() || "N/A"} | Phone: ${phone.trim() || "N/A"}\nPax: ${pax || "N/A"} | Workdate: ${workDate || "N/A"} | Auditorium: ${auditorium || "N/A"}\n\n${generateMenuText()}`
+                }),
+                keepalive: true
+            });
+        } catch (e) {
+            console.error("Enquiry log error:", e);
         }
     };
 
@@ -167,8 +169,34 @@ export default function HinduWeddingSadhyaClient() {
                     ))}
                 </main>
 
-                {/* Event Details: Pax, Workdate, Auditorium */}
+                {/* Event Details: Name, Phone, Pax, Workdate, Auditorium */}
                 <div className={styles.sadhyaEventDetailsBar}>
+                    <div className={styles.sadhyaField}>
+                        <label htmlFor="sd-name">Your Name</label>
+                        <div className={styles.inputWrap}>
+                            <User size={15} className={styles.inputIcon} />
+                            <input 
+                                id="sd-name"
+                                type="text" 
+                                placeholder="Your Name" 
+                                value={name} 
+                                onChange={e => setName(e.target.value)} 
+                            />
+                        </div>
+                    </div>
+                    <div className={styles.sadhyaField}>
+                        <label htmlFor="sd-phone">Phone / WhatsApp *</label>
+                        <div className={styles.inputWrap}>
+                            <Phone size={15} className={styles.inputIcon} />
+                            <input 
+                                id="sd-phone"
+                                type="tel" 
+                                placeholder="e.g. 98765 43210" 
+                                value={phone} 
+                                onChange={e => setPhone(e.target.value)} 
+                            />
+                        </div>
+                    </div>
                     <div className={styles.sadhyaField}>
                         <label htmlFor="sd-pax">Pax (Guest Count)</label>
                         <div className={styles.inputWrap}>

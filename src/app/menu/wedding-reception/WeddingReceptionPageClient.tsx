@@ -2,7 +2,7 @@
 
 import { useState, useMemo } from "react";
 import Link from "next/link";
-import { ChevronLeft, Check, Copy, RotateCcw, Users, Calendar, MapPin } from "lucide-react";
+import { ChevronLeft, Check, Copy, RotateCcw, Users, Calendar, MapPin, User, Phone } from "lucide-react";
 import { FaWhatsapp } from "react-icons/fa";
 import styles from "./WeddingReceptionPage.module.css";
 import { 
@@ -33,6 +33,8 @@ export default function WeddingReceptionPageClient({
     const [selections, setSelections] = useState<Record<string, string[]>>({});
     const [copyStatus, setCopyStatus] = useState<string>("Copy Menu");
     const [isQuoteOpen, setIsQuoteOpen] = useState(false);
+    const [name, setName] = useState("");
+    const [phone, setPhone] = useState("");
     const [pax, setPax] = useState("");
     const [workDate, setWorkDate] = useState("");
     const [auditorium, setAuditorium] = useState("");
@@ -129,8 +131,10 @@ export default function WeddingReceptionPageClient({
     const generateMenuText = () => {
         let text = `*PKC ${occasionTitle} – ${activePkg.title} Menu*\n`;
 
-        if (pax || workDate || auditorium) {
-            text += `\n*Event Details:*\n`;
+        if (name || phone || pax || workDate || auditorium) {
+            text += `\n*Client & Event Details:*\n`;
+            if (name) text += `• Name: ${name}\n`;
+            if (phone) text += `• Phone: ${phone}\n`;
             if (pax) text += `• Pax: ${pax}\n`;
             if (workDate) text += `• Workdate: ${workDate}\n`;
             if (auditorium) text += `• Auditorium: ${auditorium}\n`;
@@ -171,25 +175,23 @@ export default function WeddingReceptionPageClient({
         const text = encodeURIComponent(generateMenuText());
         window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${text}`, "_blank");
 
-        if (pax || workDate || auditorium) {
-            try {
-                await fetch("/api/enquiries", {
-                    method: "POST",
-                    headers: { "Content-Type": "application/json" },
-                    body: JSON.stringify({
-                        name: "Website Menu Inquiry",
-                        phone: "",
-                        service: `${occasionTitle} (${pax || "N/A"} Pax - ${auditorium || "N/A"})`,
-                        eventType: occasionTitle,
-                        eventDate: workDate,
-                        guestCount: pax ? Number(pax) : undefined,
-                        message: `Pax: ${pax || "N/A"} | Workdate: ${workDate || "N/A"} | Auditorium: ${auditorium || "N/A"}\n\n${generateMenuText()}`
-                    }),
-                    keepalive: true
-                });
-            } catch (e) {
-                console.error("Enquiry log error:", e);
-            }
+        try {
+            await fetch("/api/enquiries", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                    name: name.trim() || "Website Menu Guest",
+                    phone: phone.trim(),
+                    service: `${occasionTitle}${pax ? ` (${pax} Pax)` : ""}${auditorium ? ` - ${auditorium}` : ""}`,
+                    eventType: occasionTitle,
+                    eventDate: workDate,
+                    guestCount: pax ? Number(pax) : undefined,
+                    message: `Client: ${name.trim() || "N/A"} | Phone: ${phone.trim() || "N/A"}\nPax: ${pax || "N/A"} | Workdate: ${workDate || "N/A"} | Auditorium: ${auditorium || "N/A"}\n\n${generateMenuText()}`
+                }),
+                keepalive: true
+            });
+        } catch (e) {
+            console.error("Enquiry log error:", e);
         }
     };
 
@@ -383,8 +385,34 @@ export default function WeddingReceptionPageClient({
                             })()}
                         </div>
 
-                        {/* Event Details: Pax, Workdate, Auditorium */}
+                        {/* Event Details: Name, Phone, Pax, Workdate, Auditorium */}
                         <div className={styles.sidebarEventDetails}>
+                            <div className={styles.sidebarField}>
+                                <label htmlFor="sb-name">Your Name</label>
+                                <div className={styles.sidebarInputWrap}>
+                                    <User size={14} className={styles.sidebarInputIcon} />
+                                    <input 
+                                        id="sb-name"
+                                        type="text" 
+                                        placeholder="Your Name" 
+                                        value={name} 
+                                        onChange={e => setName(e.target.value)} 
+                                    />
+                                </div>
+                            </div>
+                            <div className={styles.sidebarField}>
+                                <label htmlFor="sb-phone">Phone / WhatsApp *</label>
+                                <div className={styles.sidebarInputWrap}>
+                                    <Phone size={14} className={styles.sidebarInputIcon} />
+                                    <input 
+                                        id="sb-phone"
+                                        type="tel" 
+                                        placeholder="e.g. 98765 43210" 
+                                        value={phone} 
+                                        onChange={e => setPhone(e.target.value)} 
+                                    />
+                                </div>
+                            </div>
                             <div className={styles.sidebarField}>
                                 <label htmlFor="sb-pax">Pax (Guest Count)</label>
                                 <div className={styles.sidebarInputWrap}>

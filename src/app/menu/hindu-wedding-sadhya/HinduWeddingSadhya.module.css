@@ -269,16 +269,16 @@
 
 /* Sadhya Event Details Bar */
 .sadhyaEventDetailsBar {
-    max-width: 860px;
+    max-width: 980px;
     margin: 36px auto 0;
-    padding: 20px 24px;
+    padding: 22px 26px;
     background: #ffffff;
     border-radius: 16px;
     border: 1px solid rgba(0, 0, 0, 0.08);
     box-shadow: 0 4px 16px rgba(0, 0, 0, 0.04);
     display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 16px;
+    grid-template-columns: repeat(auto-fit, minmax(165px, 1fr));
+    gap: 14px;
     align-items: end;
 }
 
@@ -333,7 +333,15 @@
     color: #999999;
 }
 
-@media (max-width: 720px) {
+@media (max-width: 860px) {
+    .sadhyaEventDetailsBar {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 12px;
+        padding: 18px;
+    }
+}
+
+@media (max-width: 540px) {
     .sadhyaEventDetailsBar {
         grid-template-columns: 1fr;
         gap: 12px;

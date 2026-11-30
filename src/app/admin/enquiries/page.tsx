@@ -75,6 +75,17 @@ export default function EnquiriesPage() {
         return phone.replace(/[^0-9]/g, '');
     };
 
+    const extractEffectivePhone = (phone?: string, message?: string) => {
+        if (phone && phone.trim()) return phone.trim();
+        if (message) {
+            const labeled = message.match(/(?:Phone|Mobile|Contact|WhatsApp)(?:\s*(?:Number)?)?\s*[:\-]\s*([+\d\s\-()]{7,16})/i);
+            if (labeled && labeled[1]) return labeled[1].trim();
+            const phoneMatch = message.match(/(?:\+?91[\-\s]?)?[6-9]\d{9}\b/);
+            if (phoneMatch) return phoneMatch[0].trim();
+        }
+        return '';
+    };
+
     const getStatusStyle = (status: string) => {
         const s = (status || "").toLowerCase();
         if (s === "new") {
@@ -135,7 +146,8 @@ export default function EnquiriesPage() {
                     <tbody>
                         {enquiries.map((item) => {
                             const enquiryId = item.id || item._id || '';
-                            const digits = cleanPhoneNumber(item.phone || '');
+                            const effectivePhone = extractEffectivePhone(item.phone, item.message);
+                            const digits = cleanPhoneNumber(effectivePhone);
                             const waNumber = digits.length === 10 ? `91${digits}` : digits;
 
                             return (
@@ -149,11 +161,11 @@ export default function EnquiriesPage() {
                                                 </a>
                                             </div>
                                         )}
-                                        {item.phone && (
+                                        {effectivePhone ? (
                                             <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginTop: '4px', fontSize: '0.9em', color: '#444' }}>
-                                                <span>{item.phone}</span>
+                                                <span>{effectivePhone}</span>
                                                 <a
-                                                    href={`tel:${item.phone}`}
+                                                    href={`tel:${effectivePhone}`}
                                                     title="Call"
                                                     style={{ color: '#2E7D32', display: 'inline-flex' }}
                                                 >
@@ -171,6 +183,12 @@ export default function EnquiriesPage() {
                                                     </a>
                                                 )}
                                             </div>
+                                        ) : (
+                                            !item.email && (
+                                                <span style={{ color: '#999', fontSize: '0.82rem', fontStyle: 'italic' }}>
+                                                    No contact number
+                                                </span>
+                                            )
                                         )}
                                     </td>
                                     <td>{item.service || 'General Inquiry'}</td>
