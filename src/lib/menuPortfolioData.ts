@@ -124,12 +124,12 @@ export const menuPortfolioItems: MenuPortfolioItem[] = [
             "Twin to Quadruple Royal Payasams",
             "100% Pure Vegetarian & Cold-Pressed Coconut Oil"
         ],
-        chefSpecial: "Our signature slow-simmered Palada Payasam and roasted coconut Parippu Payasam served hot over fragrant Chor, golden Ney Parippu, and crispy Pappadam on fresh plantain leaves.",
+        chefSpecial: "Our signature slow-simmered Palada Payasam and roasted coconut Parippu Payasam served hot over fragrant Rice, golden Ney Parippu, and crispy Pappadam on fresh plantain leaves.",
         courseSections: [
             {
                 title: "RICE & MAIN CURRIES",
                 items: [
-                    "Chor",
+                    "Rice",
                     "Ney Parippu",
                     "Sambar",
                     "Rasam",

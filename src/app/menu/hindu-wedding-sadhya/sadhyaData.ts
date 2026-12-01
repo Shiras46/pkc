@@ -24,7 +24,7 @@ export const SADHYA_FLOW_PACKAGES: Record<string, SadhyaPackageFlow> = {
             {
                 title: "RICE & MAIN CURRIES",
                 leftColumn: [
-                    "Chor",
+                    "Rice",
                     "Ney Parippu",
                     "Sambar"
                 ],
@@ -85,7 +85,7 @@ export const SADHYA_FLOW_PACKAGES: Record<string, SadhyaPackageFlow> = {
             {
                 title: "RICE & MAIN CURRIES",
                 leftColumn: [
-                    "Chor",
+                    "Rice",
                     "Ney Parippu",
                     "Sambar"
                 ],
@@ -154,7 +154,7 @@ export const SADHYA_FLOW_PACKAGES: Record<string, SadhyaPackageFlow> = {
             {
                 title: "RICE & MAIN CURRIES",
                 leftColumn: [
-                    "Chor",
+                    "Rice",
                     "Ney Parippu",
                     "Sambar"
                 ],
@@ -231,7 +231,7 @@ export const SADHYA_FLOW_PACKAGES: Record<string, SadhyaPackageFlow> = {
             {
                 title: "RICE & MAIN CURRIES",
                 leftColumn: [
-                    "Chor",
+                    "Rice",
                     "Ney Parippu",
                     "Sambar"
                 ],
