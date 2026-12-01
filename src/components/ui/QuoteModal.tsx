@@ -21,9 +21,16 @@ export default function QuoteModal({ isOpen, onClose }: QuoteModalProps) {
         eventType: "Wedding Catering" 
     });
     const [status, setStatus] = useState<"idle" | "submitting" | "success">("idle");
+    const [phoneError, setPhoneError] = useState("");
 
     const handleFormSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
+        const cleanedPhone = formData.phone.replace(/[^0-9]/g, "");
+        if (!formData.phone.trim() || cleanedPhone.length < 7) {
+            setPhoneError("Please enter a valid phone number.");
+            return;
+        }
+        setPhoneError("");
         setStatus("submitting");
         
         try {
@@ -115,12 +122,21 @@ export default function QuoteModal({ isOpen, onClose }: QuoteModalProps) {
                                     <div className={styles.inputGroup}>
                                         <input 
                                             type="tel" 
-                                            placeholder="Phone Number" 
+                                            placeholder="Phone Number *" 
                                             required 
                                             value={formData.phone}
-                                            onChange={e => setFormData({...formData, phone: e.target.value})}
+                                            onChange={e => {
+                                                setFormData({...formData, phone: e.target.value});
+                                                if (phoneError) setPhoneError("");
+                                            }}
                                             aria-label="Phone Number"
+                                            aria-invalid={!!phoneError}
                                         />
+                                        {phoneError && (
+                                            <span style={{ color: '#dc2626', fontSize: '0.8rem', fontWeight: 600, display: 'block', marginTop: '4px' }} role="alert">
+                                                {phoneError}
+                                            </span>
+                                        )}
                                     </div>
                                     <div className={styles.inputGroup}>
                                         <input 

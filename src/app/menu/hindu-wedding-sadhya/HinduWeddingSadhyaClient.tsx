@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useRef } from "react";
 import Link from "next/link";
 import { ChevronLeft, Copy, Users, Calendar, MapPin, User, Phone } from "lucide-react";
 import { FaWhatsapp } from "react-icons/fa";
@@ -17,9 +17,11 @@ export default function HinduWeddingSadhyaClient() {
     const [isQuoteOpen, setIsQuoteOpen] = useState(false);
     const [name, setName] = useState("");
     const [phone, setPhone] = useState("");
+    const [phoneError, setPhoneError] = useState("");
     const [pax, setPax] = useState("");
     const [workDate, setWorkDate] = useState("");
     const [auditorium, setAuditorium] = useState("");
+    const phoneInputRef = useRef<HTMLInputElement>(null);
 
     const activePkg: SadhyaPackageFlow = SADHYA_FLOW_PACKAGES[selectedPkgKey] || SADHYA_FLOW_PACKAGES.executive;
 
@@ -64,6 +66,15 @@ export default function HinduWeddingSadhyaClient() {
     };
 
     const handleWhatsApp = async () => {
+        const cleanedPhone = phone.replace(/[^0-9]/g, "");
+        if (!phone.trim() || cleanedPhone.length < 7) {
+            setPhoneError("Please enter a valid phone / WhatsApp number to submit.");
+            phoneInputRef.current?.focus();
+            phoneInputRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
+            return;
+        }
+        setPhoneError("");
+
         const text = encodeURIComponent(generateMenuText());
         window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${text}`, "_blank");
 
@@ -185,17 +196,32 @@ export default function HinduWeddingSadhyaClient() {
                         </div>
                     </div>
                     <div className={styles.sadhyaField}>
-                        <label htmlFor="sd-phone">Phone / WhatsApp *</label>
+                        <label htmlFor="sd-phone">
+                            Phone / WhatsApp <span className={styles.requiredMark}>*</span>
+                        </label>
                         <div className={styles.inputWrap}>
                             <Phone size={15} className={styles.inputIcon} />
                             <input 
+                                ref={phoneInputRef}
                                 id="sd-phone"
                                 type="tel" 
+                                required
                                 placeholder="e.g. 98765 43210" 
                                 value={phone} 
-                                onChange={e => setPhone(e.target.value)} 
+                                className={phoneError ? styles.inputError : undefined}
+                                aria-invalid={!!phoneError}
+                                aria-describedby={phoneError ? "sd-phone-error" : undefined}
+                                onChange={e => {
+                                    setPhone(e.target.value);
+                                    if (phoneError) setPhoneError("");
+                                }} 
                             />
                         </div>
+                        {phoneError && (
+                            <span id="sd-phone-error" className={styles.errorText} role="alert">
+                                {phoneError}
+                            </span>
+                        )}
                     </div>
                     <div className={styles.sadhyaField}>
                         <label htmlFor="sd-pax">Pax (Guest Count)</label>

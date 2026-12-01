@@ -19,6 +19,7 @@ export default function QuotePopup() {
         auditorium: ""
     });
     const [status, setStatus] = useState<"idle" | "submitting" | "success">("idle");
+    const [phoneError, setPhoneError] = useState("");
 
     useEffect(() => {
         if (isAdmin) return;
@@ -35,6 +36,12 @@ export default function QuotePopup() {
 
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
+        const cleanedPhone = formData.phone.replace(/[^0-9]/g, "");
+        if (!formData.phone.trim() || cleanedPhone.length < 7) {
+            setPhoneError("Please enter a valid phone number.");
+            return;
+        }
+        setPhoneError("");
         setStatus("submitting");
         
         try {
@@ -135,15 +142,27 @@ export default function QuotePopup() {
                                     />
                                 </div>
                                 <div>
-                                    <label style={labelStyle} htmlFor="popup-phone">Phone Number</label>
+                                    <label style={labelStyle} htmlFor="popup-phone">Phone Number *</label>
                                     <input 
                                         id="popup-phone"
                                         type="tel" 
                                         required 
-                                        style={inputStyle} 
+                                        style={{
+                                            ...inputStyle,
+                                            ...(phoneError ? { borderColor: '#dc2626', background: '#fff5f5' } : {})
+                                        }} 
                                         value={formData.phone}
-                                        onChange={e => setFormData({...formData, phone: e.target.value})}
+                                        onChange={e => {
+                                            setFormData({...formData, phone: e.target.value});
+                                            if (phoneError) setPhoneError("");
+                                        }}
+                                        aria-invalid={!!phoneError}
                                     />
+                                    {phoneError && (
+                                        <span style={{ color: '#dc2626', fontSize: '0.78rem', fontWeight: 600, display: 'block', marginTop: '4px' }} role="alert">
+                                            {phoneError}
+                                        </span>
+                                    )}
                                 </div>
                                 <div>
                                     <label style={labelStyle} htmlFor="popup-service">Service Required</label>

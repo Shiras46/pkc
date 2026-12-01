@@ -16,9 +16,16 @@ export default function ContactClient() {
         message: ""
     });
     const [status, setStatus] = useState<"idle" | "submitting" | "success" | "error">("idle");
+    const [phoneError, setPhoneError] = useState("");
 
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
+        const cleanedPhone = formData.phone.replace(/[^0-9]/g, "");
+        if (!formData.phone.trim() || cleanedPhone.length < 7) {
+            setPhoneError("Please enter a valid phone number.");
+            return;
+        }
+        setPhoneError("");
         setStatus("submitting");
 
         try {
@@ -158,15 +165,24 @@ export default function ContactClient() {
                                         />
                                     </div>
                                     <div className={styles.inputGroup}>
-                                        <label htmlFor="contact-phone">Phone Number</label>
+                                        <label htmlFor="contact-phone">Phone Number *</label>
                                         <input
                                             id="contact-phone"
                                             type="tel"
                                             placeholder="+91 81380 02333"
                                             required
                                             value={formData.phone}
-                                            onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
+                                            onChange={(e) => {
+                                                setFormData({ ...formData, phone: e.target.value });
+                                                if (phoneError) setPhoneError("");
+                                            }}
+                                            aria-invalid={!!phoneError}
                                         />
+                                        {phoneError && (
+                                            <span style={{ color: '#dc2626', fontSize: '0.8rem', fontWeight: 600, display: 'block', marginTop: '4px' }} role="alert">
+                                                {phoneError}
+                                            </span>
+                                        )}
                                     </div>
                                     <div className={styles.inputGroup}>
                                         <label htmlFor="contact-email">Email Address</label>

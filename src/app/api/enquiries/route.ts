@@ -7,13 +7,20 @@ export async function POST(request: Request) {
         await dbConnect();
         const body = await request.json();
 
+        const phoneStr = typeof body.phone === 'string' ? body.phone.trim() : '';
+        if (!phoneStr || phoneStr.replace(/[^0-9]/g, '').length < 7) {
+            return NextResponse.json({
+                error: "A valid phone number is required."
+            }, { status: 400 });
+        }
+
         const serviceName = body.service || body.eventType || 'General Inquiry';
         const todayStr = new Date().toISOString().split('T')[0];
 
         const newEnquiry = await Enquiry.create({
             name: body.name || 'Website Visitor',
             email: body.email || '',
-            phone: body.phone || '',
+            phone: phoneStr,
             service: serviceName,
             eventType: serviceName,
             eventDate: body.eventDate || body.date || '',

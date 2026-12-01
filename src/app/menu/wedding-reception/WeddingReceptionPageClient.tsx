@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useMemo } from "react";
+import { useState, useMemo, useRef } from "react";
 import Link from "next/link";
 import { ChevronLeft, Check, Copy, RotateCcw, Users, Calendar, MapPin, User, Phone } from "lucide-react";
 import { FaWhatsapp } from "react-icons/fa";
@@ -35,9 +35,11 @@ export default function WeddingReceptionPageClient({
     const [isQuoteOpen, setIsQuoteOpen] = useState(false);
     const [name, setName] = useState("");
     const [phone, setPhone] = useState("");
+    const [phoneError, setPhoneError] = useState("");
     const [pax, setPax] = useState("");
     const [workDate, setWorkDate] = useState("");
     const [auditorium, setAuditorium] = useState("");
+    const phoneInputRef = useRef<HTMLInputElement>(null);
 
     const activePkg = PACKAGES[selectedPkgKey];
     const slots = activePkg.slots;
@@ -172,6 +174,15 @@ export default function WeddingReceptionPageClient({
     };
 
     const handleWhatsApp = async () => {
+        const cleanedPhone = phone.replace(/[^0-9]/g, "");
+        if (!phone.trim() || cleanedPhone.length < 7) {
+            setPhoneError("Please enter a valid phone / WhatsApp number to submit.");
+            phoneInputRef.current?.focus();
+            phoneInputRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
+            return;
+        }
+        setPhoneError("");
+
         const text = encodeURIComponent(generateMenuText());
         window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${text}`, "_blank");
 
@@ -401,17 +412,32 @@ export default function WeddingReceptionPageClient({
                                 </div>
                             </div>
                             <div className={styles.sidebarField}>
-                                <label htmlFor="sb-phone">Phone / WhatsApp *</label>
+                                <label htmlFor="sb-phone">
+                                    Phone / WhatsApp <span className={styles.requiredMark}>*</span>
+                                </label>
                                 <div className={styles.sidebarInputWrap}>
                                     <Phone size={14} className={styles.sidebarInputIcon} />
                                     <input 
+                                        ref={phoneInputRef}
                                         id="sb-phone"
                                         type="tel" 
+                                        required
                                         placeholder="e.g. 98765 43210" 
                                         value={phone} 
-                                        onChange={e => setPhone(e.target.value)} 
+                                        className={phoneError ? styles.inputError : undefined}
+                                        aria-invalid={!!phoneError}
+                                        aria-describedby={phoneError ? "sb-phone-error" : undefined}
+                                        onChange={e => {
+                                            setPhone(e.target.value);
+                                            if (phoneError) setPhoneError("");
+                                        }} 
                                     />
                                 </div>
+                                {phoneError && (
+                                    <span id="sb-phone-error" className={styles.errorText} role="alert">
+                                        {phoneError}
+                                    </span>
+                                )}
                             </div>
                             <div className={styles.sidebarField}>
                                 <label htmlFor="sb-pax">Pax (Guest Count)</label>
