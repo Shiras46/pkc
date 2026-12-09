@@ -360,7 +360,21 @@ export default function RootLayout({
     return (
         <html lang="en" className={`${playfair.variable} ${poppins.variable} ${inter.variable} ${veggieBurger.variable}`}>
             <head>
-
+                {/* Google Analytics (GA4) */}
+                <script
+                    async
+                    src={`https://www.googletagmanager.com/gtag/js?id=${gaId}`}
+                />
+                <script
+                    dangerouslySetInnerHTML={{
+                        __html: `
+                            window.dataLayer = window.dataLayer || [];
+                            function gtag(){dataLayer.push(arguments);}
+                            gtag('js', new Date());
+                            gtag('config', '${gaId}');
+                        `,
+                    }}
+                />
 
                 {/* JSON-LD Catering / LocalBusiness Schema */}
                 <script
