@@ -164,7 +164,7 @@ export default function VideoReviews() {
                                 <div className={styles.playButtonOverlay}>
                                     <div className={styles.redPlayIcon}>
                                         {isInstagram ? (
-                                            <svg width="52" height="52" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                            <svg width="56" height="56" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
                                                 <rect width="48" height="48" rx="14" fill="url(#instaGrad)" />
                                                 <path d="M19 15.5L31 23.5L19 31.5V15.5Z" fill="white" />
                                                 <defs>
@@ -176,13 +176,18 @@ export default function VideoReviews() {
                                                     </linearGradient>
                                                 </defs>
                                             </svg>
+                                        ) : isDirectVideo ? (
+                                            <svg width="58" height="58" viewBox="0 0 58 58" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                                                <circle cx="29" cy="29" r="28" fill="#FCB318" fillOpacity="0.95" stroke="#FFFFFF" strokeWidth="2" />
+                                                <path d="M23.5 18.5L40 29L23.5 39.5V18.5Z" fill="#111111" />
+                                            </svg>
                                         ) : (
-                                            <svg width="52" height="52" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
-                                                <path 
-                                                    d="M39.6 14.2C38.3 9.4 34.2 5.8 29.3 5.3C23.6 4.7 17.8 4.7 12.1 5.4C7.3 6 3.4 9.8 2.2 14.6C1 19.4 1 24.5 2.2 29.4C3.4 34.2 7.3 38 12.1 38.6C17.8 39.3 23.6 39.3 29.3 38.7C34.2 38.2 38.3 34.4 39.6 29.6C40.8 24.7 40.8 19.1 39.6 14.2Z" 
-                                                    fill="#FF0033" 
+                                            <svg width="68" height="48" viewBox="0 0 68 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                                                <path
+                                                    d="M66.52 7.74c-.78-2.93-2.49-5.41-5.42-6.19C55.79.13 34 0 34 0S12.21.13 6.9 1.55c-2.93.78-4.63 3.26-5.42 6.19C.06 13.05 0 24 0 24s.06 10.95 1.48 16.26c.78 2.93 2.49 5.41 5.42 6.19C12.21 47.87 34 48 34 48s21.79-.13 27.1-1.55c2.93-.78 4.64-3.26 5.42-6.19C67.94 34.95 68 24 68 24s-.06-10.95-1.48-16.26z"
+                                                    fill="#FF0000"
                                                 />
-                                                <path d="M19 15.5L31 23.5L19 31.5V15.5Z" fill="white" />
+                                                <path d="M45 24L27 14v20l18-10z" fill="#FFFFFF" />
                                             </svg>
                                         )}
                                     </div>

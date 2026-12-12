@@ -117,10 +117,18 @@
 }
 
 .redPlayIcon {
-    width: 64px;
-    height: 64px;
-    filter: drop-shadow(0 4px 12px rgba(0, 0, 0, 0.4));
+    width: 68px;
+    height: 68px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    filter: drop-shadow(0 4px 12px rgba(0, 0, 0, 0.45));
     transition: transform 0.25s ease;
+}
+
+.redPlayIcon svg {
+    width: 100%;
+    height: auto;
 }
 
 .cardThumbnail:hover .redPlayIcon {
@@ -278,7 +286,7 @@
         font-size: 0.7rem;
     }
     .redPlayIcon {
-        width: 52px;
-        height: 52px;
+        width: 54px;
+        height: 54px;
     }
 }
