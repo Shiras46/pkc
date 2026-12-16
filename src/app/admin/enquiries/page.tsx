@@ -21,8 +21,19 @@ interface Enquiry {
     message?: string;
     date?: string;
     status?: string;
+    assignedTo?: string;
     createdAt?: string;
 }
+
+const ASSIGNED_PERSONS = [
+    "Sarath",
+    "Smishad",
+    "Hari",
+    "Abhay",
+    "Soorya",
+    "Vineetha",
+    "Gopika"
+];
 
 export default function EnquiriesPage() {
     const [enquiries, setEnquiries] = useState<Enquiry[]>([]);
@@ -132,22 +143,32 @@ export default function EnquiriesPage() {
         };
     }, [selectedEnquiry]);
 
-    const handleStatusChange = async (id: string, newStatus: string) => {
+    const handleEnquiryFieldUpdate = async (
+        id: string,
+        field: "status" | "assignedTo",
+        newValue: string
+    ) => {
         setUpdatingId(id);
         try {
             const res = await fetch("/api/admin/enquiries", {
                 method: "PATCH",
                 headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ id, status: newStatus })
+                body: JSON.stringify({ id, [field]: newValue })
             });
             if (res.ok) {
-                setEnquiries(prev => prev.map(item => (item.id === id || item._id === id) ? { ...item, status: newStatus } : item));
+                setEnquiries(prev =>
+                    prev.map(item =>
+                        (item.id === id || item._id === id)
+                            ? { ...item, [field]: newValue }
+                            : item
+                    )
+                );
                 if (selectedEnquiry && (selectedEnquiry.id === id || selectedEnquiry._id === id)) {
-                    setSelectedEnquiry(prev => prev ? { ...prev, status: newStatus } : null);
+                    setSelectedEnquiry(prev => prev ? { ...prev, [field]: newValue } : null);
                 }
             }
         } catch (e) {
-            console.error("Failed to update status", e);
+            console.error(`Failed to update ${field}`, e);
         } finally {
             setUpdatingId(null);
         }
@@ -183,6 +204,13 @@ export default function EnquiriesPage() {
             if (phoneMatch) return phoneMatch[0].trim();
         }
         return '';
+    };
+
+    const getAssignedStyle = (assignedTo?: string) => {
+        if (assignedTo && assignedTo.trim()) {
+            return { background: "#fff9e6", color: "#946200", border: "1.5px solid #FCB318" };
+        }
+        return { background: "#f8fafc", color: "#64748b", border: "1.5px solid #cbd5e1" };
     };
 
     // Brand yellow (#FCB318) aligned status styles
@@ -246,9 +274,9 @@ export default function EnquiriesPage() {
                     text-align: left;
                     table-layout: fixed;
                 }
-                @media (max-width: 860px) {
+                @media (max-width: 1024px) {
                     .enquiries-table {
-                        min-width: 800px;
+                        min-width: 980px;
                         table-layout: auto;
                     }
                 }
@@ -391,13 +419,14 @@ export default function EnquiriesPage() {
                 <table className="enquiries-table">
                     <thead>
                         <tr style={{ background: '#fdfaf5', borderBottom: '2.5px solid #FCB318' }}>
-                            <th style={{ padding: '14px 12px', fontSize: '0.8rem', fontWeight: 800, color: '#111', textTransform: 'uppercase', letterSpacing: '0.05em', width: '14%' }}>Name</th>
-                            <th style={{ padding: '14px 10px', fontSize: '0.8rem', fontWeight: 800, color: '#111', textTransform: 'uppercase', letterSpacing: '0.05em', width: '17%' }}>Contact</th>
-                            <th style={{ padding: '14px 10px', fontSize: '0.8rem', fontWeight: 800, color: '#111', textTransform: 'uppercase', letterSpacing: '0.05em', width: '20%' }}>Service</th>
-                            <th style={{ padding: '14px 10px', fontSize: '0.8rem', fontWeight: 800, color: '#111', textTransform: 'uppercase', letterSpacing: '0.05em', width: '24%' }}>Message & Details</th>
+                            <th style={{ padding: '14px 12px', fontSize: '0.8rem', fontWeight: 800, color: '#111', textTransform: 'uppercase', letterSpacing: '0.05em', width: '12%' }}>Name</th>
+                            <th style={{ padding: '14px 10px', fontSize: '0.8rem', fontWeight: 800, color: '#111', textTransform: 'uppercase', letterSpacing: '0.05em', width: '15%' }}>Contact</th>
+                            <th style={{ padding: '14px 10px', fontSize: '0.8rem', fontWeight: 800, color: '#111', textTransform: 'uppercase', letterSpacing: '0.05em', width: '17%' }}>Service</th>
+                            <th style={{ padding: '14px 10px', fontSize: '0.8rem', fontWeight: 800, color: '#111', textTransform: 'uppercase', letterSpacing: '0.05em', width: '19%' }}>Message & Details</th>
                             <th style={{ padding: '14px 8px', fontSize: '0.8rem', fontWeight: 800, color: '#111', textTransform: 'uppercase', letterSpacing: '0.05em', width: '9%' }}>Date</th>
-                            <th style={{ padding: '14px 6px', fontSize: '0.8rem', fontWeight: 800, color: '#111', textTransform: 'uppercase', letterSpacing: '0.05em', width: '8%', textAlign: 'center' }}>Status</th>
-                            <th style={{ padding: '14px 6px', fontSize: '0.8rem', fontWeight: 800, color: '#111', textTransform: 'uppercase', letterSpacing: '0.05em', width: '8%', textAlign: 'center' }}>Action</th>
+                            <th style={{ padding: '14px 6px', fontSize: '0.8rem', fontWeight: 800, color: '#111', textTransform: 'uppercase', letterSpacing: '0.05em', width: '10%', textAlign: 'center' }}>Assigned</th>
+                            <th style={{ padding: '14px 6px', fontSize: '0.8rem', fontWeight: 800, color: '#111', textTransform: 'uppercase', letterSpacing: '0.05em', width: '9%', textAlign: 'center' }}>Status</th>
+                            <th style={{ padding: '14px 6px', fontSize: '0.8rem', fontWeight: 800, color: '#111', textTransform: 'uppercase', letterSpacing: '0.05em', width: '9%', textAlign: 'center' }}>Action</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -523,11 +552,40 @@ export default function EnquiriesPage() {
                                         {item.date}
                                     </td>
 
-                                    {/* 6. Status */}
+                                    {/* 6. Assigned Person */}
                                     <td style={{ padding: '13px 6px', whiteSpace: 'nowrap', textAlign: 'center' }} onClick={e => e.stopPropagation()}>
                                         <select
+                                            aria-label={`Assign enquiry ${item.name} to a team member`}
+                                            value={item.assignedTo || ""}
+                                            onChange={(e) => handleEnquiryFieldUpdate(enquiryId, "assignedTo", e.target.value)}
+                                            disabled={updatingId === enquiryId}
+                                            style={{
+                                                ...getAssignedStyle(item.assignedTo),
+                                                padding: '4px 6px',
+                                                borderRadius: '6px',
+                                                fontWeight: 700,
+                                                fontSize: '0.76rem',
+                                                cursor: 'pointer',
+                                                outline: 'none',
+                                                maxWidth: '100%',
+                                                boxSizing: 'border-box'
+                                            }}
+                                        >
+                                            <option value="">Select Person</option>
+                                            {ASSIGNED_PERSONS.map(person => (
+                                                <option key={person} value={person}>
+                                                    {person}
+                                                </option>
+                                            ))}
+                                        </select>
+                                    </td>
+
+                                    {/* 7. Status */}
+                                    <td style={{ padding: '13px 6px', whiteSpace: 'nowrap', textAlign: 'center' }} onClick={e => e.stopPropagation()}>
+                                        <select
+                                            aria-label={`Status for ${item.name}`}
                                             value={item.status || "New"}
-                                            onChange={(e) => handleStatusChange(enquiryId, e.target.value)}
+                                            onChange={(e) => handleEnquiryFieldUpdate(enquiryId, "status", e.target.value)}
                                             disabled={updatingId === enquiryId}
                                             style={{
                                                 ...getStatusStyle(item.status || "New"),
@@ -548,7 +606,7 @@ export default function EnquiriesPage() {
                                         </select>
                                     </td>
 
-                                    {/* 7. Action */}
+                                    {/* 8. Action */}
                                     <td style={{ padding: '13px 6px', whiteSpace: 'nowrap', textAlign: 'center' }}>
                                         <div style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: '5px' }}>
                                             <button
@@ -661,10 +719,31 @@ export default function EnquiriesPage() {
                                     Submitted on <strong>{selectedEnquiry.date || 'N/A'}</strong>
                                 </span>
                             </div>
-                            <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+                            <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap', justifyContent: 'flex-end' }}>
                                 <select
+                                    aria-label="Assigned Person"
+                                    value={selectedEnquiry.assignedTo || ""}
+                                    onChange={(e) => handleEnquiryFieldUpdate(selectedEnquiry.id || selectedEnquiry._id || '', "assignedTo", e.target.value)}
+                                    style={{
+                                        ...getAssignedStyle(selectedEnquiry.assignedTo),
+                                        padding: '5px 10px',
+                                        borderRadius: '6px',
+                                        fontWeight: 800,
+                                        fontSize: '0.82rem',
+                                        cursor: 'pointer'
+                                    }}
+                                >
+                                    <option value="">Assign Person</option>
+                                    {ASSIGNED_PERSONS.map(person => (
+                                        <option key={person} value={person}>
+                                            {person}
+                                        </option>
+                                    ))}
+                                </select>
+                                <select
+                                    aria-label="Enquiry Status"
                                     value={selectedEnquiry.status || "New"}
-                                    onChange={(e) => handleStatusChange(selectedEnquiry.id || selectedEnquiry._id || '', e.target.value)}
+                                    onChange={(e) => handleEnquiryFieldUpdate(selectedEnquiry.id || selectedEnquiry._id || '', "status", e.target.value)}
                                     style={{
                                         ...getStatusStyle(selectedEnquiry.status || "New"),
                                         padding: '5px 12px',

@@ -54,6 +54,11 @@ const EnquirySchema = new Schema({
         default: 'New',
         trim: true,
     },
+    assignedTo: {
+        type: String,
+        default: '',
+        trim: true,
+    },
     createdAt: {
         type: Date,
         default: Date.now,

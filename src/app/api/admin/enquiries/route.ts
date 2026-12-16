@@ -24,6 +24,7 @@ export async function GET() {
             service: item.service || item.eventType || 'General Inquiry',
             date: item.date || (item.createdAt ? new Date(item.createdAt).toISOString().split('T')[0] : ''),
             status: item.status || 'New',
+            assignedTo: item.assignedTo || '',
         }));
 
         return NextResponse.json(formatted);
@@ -40,15 +41,23 @@ export async function PATCH(request: Request) {
     try {
         await dbConnect();
         const body = await request.json();
-        const { id, status } = body;
+        const { id, status, assignedTo } = body;
 
-        if (!id || !status) {
-            return NextResponse.json({ error: 'Missing enquiry id or status' }, { status: 400 });
+        if (!id || (status === undefined && assignedTo === undefined)) {
+            return NextResponse.json({ error: 'Missing enquiry id or fields to update' }, { status: 400 });
+        }
+
+        const updatePayload: Record<string, string> = {};
+        if (typeof status === 'string' && status.trim()) {
+            updatePayload.status = status.trim();
+        }
+        if (typeof assignedTo === 'string') {
+            updatePayload.assignedTo = assignedTo.trim();
         }
 
         const updated = await Enquiry.findByIdAndUpdate(
             id,
-            { status },
+            updatePayload,
             { new: true }
         );
 
