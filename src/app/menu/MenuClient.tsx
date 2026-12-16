@@ -17,6 +17,7 @@ import {
 } from "@/lib/menuPortfolioData";
 import QuoteModal from "@/components/ui/QuoteModal";
 import FinalCTA from "@/components/sections/FinalCTA";
+import { recordWhatsAppClick } from "@/lib/tracking";
 
 const WHATSAPP_NUMBER = "918138002333";
 
@@ -80,6 +81,7 @@ export default function MenuClient() {
             `Dietary: ${menu.dietary}\n\n` +
             `Please share customized pricing and availability for our celebration.`
         );
+        recordWhatsAppClick(`menu_portfolio_${menu.id || 'inquiry'}`);
         window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${text}`, "_blank");
     };
 

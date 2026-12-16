@@ -5,7 +5,7 @@ import { Mail, Phone, MapPin, Clock } from "lucide-react";
 import { FaWhatsapp } from "react-icons/fa";
 import BrandName from "@/components/ui/BrandName";
 import styles from "./Contact.module.css";
-import { trackContactClick, trackEvent } from "@/lib/tracking";
+import { trackContactClick, trackEvent, recordWhatsAppClick } from "@/lib/tracking";
 
 export default function ContactClient() {
     const [formData, setFormData] = useState({
@@ -34,6 +34,7 @@ export default function ContactClient() {
             const message = `*New Contact Enquiry*\n\nName: ${formData.name}\nPhone: ${formData.phone}\nEmail: ${formData.email || 'N/A'}\nEvent Type: ${formData.service}\nMessage: ${formData.message || 'N/A'}\n\nSubmitted from Website Contact Form`;
             const encodedMessage = encodeURIComponent(message);
             const whatsappUrl = `https://wa.me/${whatsappNumber}?text=${encodedMessage}`;
+            recordWhatsAppClick('contact_form');
             window.open(whatsappUrl, '_blank');
 
             // 2. Save enquiry to MongoDB Database (Admin Dashboard)

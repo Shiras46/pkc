@@ -8,6 +8,7 @@ import styles from "./HinduWeddingSadhya.module.css";
 import { SADHYA_FLOW_PACKAGES, SadhyaPackageFlow } from "./sadhyaData";
 import QuoteModal from "@/components/ui/QuoteModal";
 import FinalCTA from "@/components/sections/FinalCTA";
+import { recordWhatsAppClick } from "@/lib/tracking";
 
 const WHATSAPP_NUMBER = "918138002333";
 
@@ -76,6 +77,7 @@ export default function HinduWeddingSadhyaClient() {
         setPhoneError("");
 
         const text = encodeURIComponent(generateMenuText());
+        recordWhatsAppClick('sadhya_menu');
         window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${text}`, "_blank");
 
         try {

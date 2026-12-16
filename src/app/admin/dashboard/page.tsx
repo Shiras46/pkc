@@ -2,7 +2,8 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { FileText, Users, Eye, TrendingUp } from "lucide-react";
+import { FileText, Users, TrendingUp } from "lucide-react";
+import { FaWhatsapp } from "react-icons/fa";
 import styles from "./Dashboard.module.css";
 import { Blog } from "@/lib/types";
 
@@ -10,7 +11,7 @@ export default function AdminDashboard() {
     const [stats, setStats] = useState({
         totalBlogs: 0,
         publishedBlogs: 0,
-        views: 1250, // Mock data
+        whatsappClicks: 0,
         enquiries: 0
     });
 
@@ -29,6 +30,24 @@ export default function AdminDashboard() {
             })
             .catch(() => { });
 
+        // Fetch WhatsApp Clicks Count
+        const fetchWhatsAppClicks = () => {
+            fetch("/api/admin/stats", { cache: "no-store" })
+                .then(res => res.json())
+                .then(data => {
+                    if (typeof data?.whatsappClicks === "number") {
+                        setStats(prev => ({
+                            ...prev,
+                            whatsappClicks: data.whatsappClicks
+                        }));
+                    }
+                })
+                .catch(() => { });
+        };
+
+        fetchWhatsAppClicks();
+        window.addEventListener("focus", fetchWhatsAppClicks);
+
         // Fetch Enquiries
         fetch("/api/admin/enquiries")
             .then(res => res.json())
@@ -41,6 +60,10 @@ export default function AdminDashboard() {
                 }
             })
             .catch(() => { });
+
+        return () => {
+            window.removeEventListener("focus", fetchWhatsAppClicks);
+        };
     }, []);
 
     return (
@@ -66,12 +89,12 @@ export default function AdminDashboard() {
                     </div>
                 </div>
                 <div className={styles.card}>
-                    <div className={styles.iconBox} style={{ background: '#FFF3E0', color: '#F57C00' }}>
-                        <Eye size={24} />
+                    <div className={styles.iconBox} style={{ background: '#E8F8EE', color: '#25D366' }}>
+                        <FaWhatsapp size={24} />
                     </div>
                     <div>
-                        <h3>{stats.views}</h3>
-                        <p>Total Page Views</p>
+                        <h3>{stats.whatsappClicks}</h3>
+                        <p>WhatsApp Button Clicks</p>
                     </div>
                 </div>
                 <div className={styles.card}>

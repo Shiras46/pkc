@@ -4,7 +4,7 @@ import { useState, useEffect } from "react";
 import { usePathname } from "next/navigation";
 import { X } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
-import { trackEvent } from "@/lib/tracking";
+import { trackEvent, recordWhatsAppClick } from "@/lib/tracking";
 
 export default function QuotePopup() {
     const pathname = usePathname();
@@ -55,6 +55,7 @@ export default function QuotePopup() {
 
             const encodedMessage = encodeURIComponent(message);
             const whatsappUrl = `https://wa.me/${whatsappNumber}?text=${encodedMessage}`;
+            recordWhatsAppClick('quote_popup');
             window.open(whatsappUrl, '_blank');
 
             // 2. Save enquiry to MongoDB Database (Admin Dashboard)

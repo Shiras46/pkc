@@ -5,6 +5,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { X, Check, Copy, RotateCcw } from "lucide-react";
 import { FaWhatsapp } from "react-icons/fa";
 import styles from "./WeddingReceptionMenuBuilder.module.css";
+import { recordWhatsAppClick } from "@/lib/tracking";
 
 const WHATSAPP_NUMBER = "918138002333";
 
@@ -312,6 +313,7 @@ export default function WeddingReceptionMenuBuilder({ onClose, onOpenQuote }: We
 
     const handleWhatsApp = () => {
         const text = encodeURIComponent(generateMenuText());
+        recordWhatsAppClick('menu_modal_builder');
         window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${text}`, "_blank");
     };
 

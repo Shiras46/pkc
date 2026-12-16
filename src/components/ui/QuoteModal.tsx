@@ -4,7 +4,7 @@ import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { X } from "lucide-react";
 import styles from "./QuoteModal.module.css";
-import { trackEvent } from "@/lib/tracking";
+import { trackEvent, recordWhatsAppClick } from "@/lib/tracking";
 
 interface QuoteModalProps {
     isOpen: boolean;
@@ -45,6 +45,7 @@ export default function QuoteModal({ isOpen, onClose }: QuoteModalProps) {
             const encodedMessage = encodeURIComponent(message);
             const whatsappUrl = `https://wa.me/${whatsappNumber}?text=${encodedMessage}`;
             
+            recordWhatsAppClick('quote_modal');
             window.open(whatsappUrl, '_blank');
 
             // 2. Concurrently save enquiry to backend (Admin Panel)

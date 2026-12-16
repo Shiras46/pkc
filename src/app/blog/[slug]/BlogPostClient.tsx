@@ -17,6 +17,7 @@ import {
 import { FaWhatsapp } from "react-icons/fa";
 import { Blog as BlogType } from "@/lib/types";
 import { getValidImageUrl } from "@/lib/image";
+import { recordWhatsAppClick } from "@/lib/tracking";
 import styles from "./BlogPost.module.css";
 
 interface TOCItem {
@@ -141,6 +142,7 @@ export default function BlogPostClient({ post, relatedPosts = [] }: BlogPostClie
 
     const handleWhatsAppShare = () => {
         const text = encodeURIComponent(`${post.title}\n\nRead this guide by PKC Events:\n${shareUrl}`);
+        recordWhatsAppClick('blog_whatsapp_share');
         window.open(`https://api.whatsapp.com/send?text=${text}`, "_blank");
     };
 

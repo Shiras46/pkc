@@ -11,6 +11,7 @@ import {
 } from "@/components/menu/WeddingReceptionMenuBuilder";
 import QuoteModal from "@/components/ui/QuoteModal";
 import FinalCTA from "@/components/sections/FinalCTA";
+import { recordWhatsAppClick } from "@/lib/tracking";
 
 const WHATSAPP_NUMBER = "918138002333";
 
@@ -184,6 +185,7 @@ export default function WeddingReceptionPageClient({
         setPhoneError("");
 
         const text = encodeURIComponent(generateMenuText());
+        recordWhatsAppClick(`menu_builder_${occasionSlug}`);
         window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${text}`, "_blank");
 
         try {
