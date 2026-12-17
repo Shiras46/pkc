@@ -168,7 +168,7 @@ export default function GoogleReviews() {
   }, []);
 
   const overallRating = data?.rating || 4.9;
-  const reviewCount = data?.reviewCount || 451;
+  const reviewCount = data?.reviewCount || 478;
   const googleMapsUri = data?.googleMapsUri || data?.reviewsUri || DEFAULT_MAPS_URI;
 
   const realReviews = data?.reviews || [];

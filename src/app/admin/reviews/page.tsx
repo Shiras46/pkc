@@ -17,7 +17,7 @@ interface AdminReviewItem {
 
 export default function AdminGoogleReviewsPage() {
     const [reviews, setReviews] = useState<AdminReviewItem[]>([]);
-    const [reviewCount, setReviewCount] = useState<string>("451");
+    const [reviewCount, setReviewCount] = useState<string>("478");
     const [rating, setRating] = useState<string>("4.9");
     const [loading, setLoading] = useState(true);
     const [savingMeta, setSavingMeta] = useState(false);
@@ -38,7 +38,7 @@ export default function AdminGoogleReviewsPage() {
             const res = await fetch("/api/admin/reviews", { cache: "no-store" });
             if (res.ok) {
                 const data = await res.json();
-                setReviewCount(String(data.reviewCount ?? 451));
+                setReviewCount(String(data.reviewCount ?? 478));
                 setRating(String(data.rating ?? 4.9));
                 setReviews(Array.isArray(data.reviews) ? data.reviews : []);
             }

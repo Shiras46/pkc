@@ -179,7 +179,7 @@ export async function GET() {
         const liveCount =
           typeof data.userRatingCount === "number"
             ? data.userRatingCount
-            : dbMetaCount ?? 451;
+            : dbMetaCount ?? 478;
 
         return NextResponse.json(
           {
@@ -234,7 +234,7 @@ export async function GET() {
         const liveCount =
           typeof legacyData.result.user_ratings_total === "number"
             ? legacyData.result.user_ratings_total
-            : dbMetaCount ?? 451;
+            : dbMetaCount ?? 478;
 
         return NextResponse.json(
           {
@@ -265,7 +265,7 @@ export async function GET() {
     {
       businessName: "Pride Kitchen Caterers & Events",
       rating: dbMetaRating ?? 4.9,
-      reviewCount: dbMetaCount ?? 451,
+      reviewCount: dbMetaCount ?? 478,
       googleMapsUri: DEFAULT_MAPS_URI,
       reviews: finalReviews,
       source: dbReviews.length > 0 || dbMetaCount !== null ? "admin_db" : "fallback",

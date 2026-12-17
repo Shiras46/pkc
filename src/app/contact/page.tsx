@@ -61,7 +61,7 @@ export default function ContactPage() {
         "aggregateRating": {
             "@type": "AggregateRating",
             "ratingValue": "4.9",
-            "reviewCount": "245"
+            "reviewCount": "478"
         }
     };
 

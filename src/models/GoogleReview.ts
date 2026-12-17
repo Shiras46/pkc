@@ -61,7 +61,7 @@ const GoogleReviewMetaSchema = new Schema(
         },
         reviewCount: {
             type: Number,
-            default: 451,
+            default: 478,
             min: 0,
         },
     },

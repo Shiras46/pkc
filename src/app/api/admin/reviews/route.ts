@@ -32,7 +32,7 @@ export async function GET() {
         return NextResponse.json(
             {
                 rating: typeof meta?.rating === 'number' ? meta.rating : 4.9,
-                reviewCount: typeof meta?.reviewCount === 'number' ? meta.reviewCount : 451,
+                reviewCount: typeof meta?.reviewCount === 'number' ? meta.reviewCount : 478,
                 reviews: formattedReviews,
             },
             {
@@ -99,9 +99,9 @@ export async function POST(request: Request) {
                 },
                 { upsert: true, new: true }
             );
-            // If upsert started from default 0, ensure baseline isn't 1 when prior fallback was 451
+            // If upsert started from default 0, ensure baseline isn't 1 when prior fallback was 478
             if (updatedMeta && updatedMeta.reviewCount === 1) {
-                updatedMeta.reviewCount = 452;
+                updatedMeta.reviewCount = 479;
                 await updatedMeta.save();
             }
         }
@@ -112,7 +112,7 @@ export async function POST(request: Request) {
                 ...created.toJSON(),
                 id: created._id.toString(),
             },
-            reviewCount: updatedMeta?.reviewCount ?? 451,
+            reviewCount: updatedMeta?.reviewCount ?? 478,
         });
     } catch (error) {
         console.error('Admin POST google review error:', error);
