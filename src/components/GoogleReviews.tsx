@@ -133,7 +133,7 @@ export default function GoogleReviews() {
 
     async function loadReviews() {
       try {
-        const response = await fetch("/api/google-reviews");
+        const response = await fetch("/api/google-reviews", { cache: "no-store" });
         if (response.ok && active) {
           const result = await response.json();
           setData(result);
@@ -173,14 +173,7 @@ export default function GoogleReviews() {
 
   const realReviews = data?.reviews || [];
   const rawList: GoogleReviewItem[] =
-    realReviews.length > 0
-      ? [
-          ...realReviews,
-          ...FALLBACK_REVIEWS.filter(
-            (fb) => !realReviews.some((r) => r.authorName === fb.authorName)
-          ),
-        ]
-      : FALLBACK_REVIEWS;
+    realReviews.length > 0 ? realReviews : FALLBACK_REVIEWS;
 
   // Always sort latest review first
   const reviewList: GoogleReviewItem[] = [...rawList].sort((a, b) => {

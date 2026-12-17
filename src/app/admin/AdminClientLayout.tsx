@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import Link from "next/link";
-import { LayoutDashboard, FileText, Settings, LogOut, ChevronLeft, ChevronRight, MessageSquare, Video, Image as ImageIcon } from "lucide-react";
+import { LayoutDashboard, FileText, Settings, LogOut, ChevronLeft, ChevronRight, MessageSquare, Video, Image as ImageIcon, Star } from "lucide-react";
 import styles from "./AdminLayout.module.css";
 
 export default function AdminClientLayout({ children }: { children: React.ReactNode }) {
@@ -25,6 +25,7 @@ export default function AdminClientLayout({ children }: { children: React.ReactN
         { name: "Gallery", href: "/admin/gallery", icon: <ImageIcon size={20} /> },
         { name: "Enquiries", href: "/admin/enquiries", icon: <MessageSquare size={20} /> },
         { name: "Video Reviews", href: "/admin/videos", icon: <Video size={20} /> },
+        { name: "Google Reviews", href: "/admin/reviews", icon: <Star size={20} /> },
         { name: "Settings", href: "/admin/settings", icon: <Settings size={20} /> },
     ];
 
