@@ -40,6 +40,23 @@ export default function BlogPostClient({ post, relatedPosts = [] }: BlogPostClie
     const [heroSrc, setHeroSrc] = useState(getValidImageUrl(post.image));
     const contentRef = useRef<HTMLDivElement>(null);
 
+    // Prevent Cloudflare Email Address Obfuscation from turning inline blog emails into /cdn-cgi/l/email-protection
+    const safeContentHtml = useMemo(() => {
+        const raw = post.content || "<p>Article content coming soon.</p>";
+        // 1. Replace mailto: attributes with safe data-attribute restored on client mount
+        const withSafeLinks = raw.replace(
+            /href=(["'])mailto:([^"'@]+)@([^"']+)\1/gi,
+            (_m, quote, user, rest) => `href=${quote}#contact${quote} data-cf-safe-mailto=${quote}${user}|${rest}${quote}`
+        );
+        // 2. Split plain emails in HTML text nodes (outside <...> tags)
+        return withSafeLinks.replace(/(>[^<]*)</g, (segment) =>
+            segment.replace(
+                /([a-zA-Z0-9._%+-]+)@([a-zA-Z0-9.-]+\.[a-zA-Z]{2,})/g,
+                "<span>$1</span><span>@</span><span>$2</span>"
+            )
+        );
+    }, [post.content]);
+
     // Calculate estimated reading time
     const readingTime = useMemo(() => {
         if (!post.content) return 2;
@@ -62,9 +79,17 @@ export default function BlogPostClient({ post, relatedPosts = [] }: BlogPostClie
         return () => window.removeEventListener("scroll", handleScroll);
     }, []);
 
-    // Extract headings for Table of Contents & setup intersection observer
+    // Extract headings for Table of Contents, restore mailto links & setup intersection observer
     useEffect(() => {
         if (!contentRef.current) return;
+
+        // Restore any safeguarded mailto links inside article body after hydration
+        contentRef.current.querySelectorAll<HTMLAnchorElement>("a[data-cf-safe-mailto]").forEach((anchor) => {
+            const packed = anchor.getAttribute("data-cf-safe-mailto");
+            if (packed && packed.includes("|")) {
+                anchor.setAttribute("href", `mailto:${packed.replace("|", "@")}`);
+            }
+        });
 
         // Query all candidate heading nodes (explicit headings & standalone bold paragraph titles)
         const candidates = Array.from(contentRef.current.querySelectorAll("h2, h3, h4, h5, p, div"));
@@ -265,7 +290,7 @@ export default function BlogPostClient({ post, relatedPosts = [] }: BlogPostClie
                         <div
                             ref={contentRef}
                             className={styles.proseContent}
-                            dangerouslySetInnerHTML={{ __html: post.content || "<p>Article content coming soon.</p>" }}
+                            dangerouslySetInnerHTML={{ __html: safeContentHtml }}
                         />
 
                         {/* BOTTOM CTA BANNER (EDITABLE VIA ADMIN PANEL) */}
