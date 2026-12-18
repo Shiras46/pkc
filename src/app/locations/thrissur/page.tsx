@@ -1,5 +1,6 @@
 import { Metadata } from 'next';
 import Image from 'next/image';
+import SafeEmail from '@/components/ui/SafeEmail';
 
 export const metadata: Metadata = {
   title: 'Event Management Services in Thrissur | PKC Events',
@@ -101,9 +102,11 @@ export default function ThrissurLocationPage() {
             </a>
             <br />
             <strong>Email:</strong>{" "}
-            <a href="mailto:pridekitchencaterers@gmail.com" className="hover:underline">
-              pridekitchencaterers@gmail.com
-            </a>
+            <SafeEmail
+              user="pridekitchencaterers"
+              domain="gmail.com"
+              className="hover:underline"
+            />
           </p>
         </div>
       </div>

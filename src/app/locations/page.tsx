@@ -1,5 +1,6 @@
 import { Metadata } from "next";
 import { MapPin, Phone, Mail } from "lucide-react";
+import SafeEmail from "@/components/ui/SafeEmail";
 import styles from "./Locations.module.css";
 
 export const metadata: Metadata = {
@@ -28,7 +29,8 @@ const offices = [
         city: "Thrissur",
         address: "Arammel Arcade, nr. Mannuthy - Madakkathara Road, Sree Lakshmi Nagar, Mannuthy, Thrissur, Kerala 680651",
         phone: "+91 81380 02333",
-        email: "pridekitchencaterers@gmail.com",
+        emailUser: "pridekitchencaterers",
+        emailDomain: "gmail.com",
         map: "https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3918.271509378036!2d76.24956181480084!3d10.529810892495914!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3ba7ef98babf5719%3A0x9e0358ad8193ac61!2sPride+Kitchen+Caterers+%26+Events!5e0!3m2!1sen!2sin!4v1720529805500!5m2!1sen!2sin"
     }
 ];
@@ -106,7 +108,13 @@ export default function LocationsPage() {
                                         </div>
                                         <div className={styles.detailItem}>
                                             <Mail size={20} className="text-gold" />
-                                            <p>{office.email}</p>
+                                            <p>
+                                                <SafeEmail
+                                                    user={office.emailUser}
+                                                    domain={office.emailDomain}
+                                                    style={{ color: 'inherit', textDecoration: 'none' }}
+                                                />
+                                            </p>
                                         </div>
                                     </div>
                                 </div>

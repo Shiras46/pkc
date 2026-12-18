@@ -4,6 +4,7 @@ import { usePathname } from "next/navigation";
 import { Phone, Mail } from "lucide-react";
 import styles from "./MobileContactBar.module.css";
 import { trackContactClick } from "@/lib/tracking";
+import SafeEmail from "@/components/ui/SafeEmail";
 
 export default function MobileContactBar() {
     const pathname = usePathname();
@@ -14,7 +15,6 @@ export default function MobileContactBar() {
     const message = encodeURIComponent("Hi Pride Kitchen Caterers & Events, I'd like to enquire about your event services.");
     const whatsappUrl = `https://wa.me/${whatsappNumber}?text=${message}`;
     const phoneUrl = "tel:+918138002333";
-    const emailUrl = "mailto:pridekitchencaterers@gmail.com?subject=Event%20Enquiry%20-%20PKC%20Events";
 
     return (
         <aside className={styles.bar} aria-label="Quick contact links">
@@ -51,15 +51,17 @@ export default function MobileContactBar() {
             </a>
 
             {/* Email */}
-            <a
-                href={emailUrl}
+            <SafeEmail
+                user="pridekitchencaterers"
+                domain="gmail.com"
+                subject="Event Enquiry - PKC Events"
                 className={styles.link}
                 onClick={() => trackContactClick('email', 'mobile_dock_bar')}
-                aria-label="Email pridekitchencaterers@gmail.com"
+                ariaLabel="Email pridekitchencaterers@gmail.com"
                 title="Email us"
             >
                 <Mail size={19} strokeWidth={2} aria-hidden="true" />
-            </a>
+            </SafeEmail>
         </aside>
     );
 }

@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { Facebook, Instagram, MapPin, Phone, Mail, Youtube, Linkedin } from "lucide-react";
 import { FaPinterest } from "react-icons/fa";
 import BrandName from "@/components/ui/BrandName";
+import SafeEmail from "@/components/ui/SafeEmail";
 import styles from "./Footer.module.css";
 import Image from "next/image";
 import { trackContactClick, trackEvent } from "@/lib/tracking";
@@ -95,13 +96,12 @@ export default function Footer() {
                         </div>
                         <div className={styles.contactItem}>
                             <Mail size={20} className="text-gold" aria-hidden="true" />
-                            <a
-                                href="mailto:pridekitchencaterers@gmail.com"
+                            <SafeEmail
+                                user="pridekitchencaterers"
+                                domain="gmail.com"
                                 onClick={() => trackContactClick('email', 'footer')}
                                 style={{ color: 'inherit', textDecoration: 'none' }}
-                            >
-                                pridekitchencaterers@gmail.com
-                            </a>
+                            />
                         </div>
                     </div>
                 </div>

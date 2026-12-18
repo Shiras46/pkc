@@ -4,6 +4,7 @@ import { useState } from "react";
 import { Mail, Phone, MapPin, Clock } from "lucide-react";
 import { FaWhatsapp } from "react-icons/fa";
 import BrandName from "@/components/ui/BrandName";
+import SafeEmail from "@/components/ui/SafeEmail";
 import styles from "./Contact.module.css";
 import { trackContactClick, trackEvent, recordWhatsAppClick } from "@/lib/tracking";
 
@@ -106,9 +107,12 @@ export default function ContactClient() {
                                     <div className={styles.iconBox}><Mail size={24} aria-hidden="true" /></div>
                                     <div>
                                         <h3>Email</h3>
-                                        <a href="mailto:pridekitchencaterers@gmail.com" onClick={() => trackContactClick('email', 'contact_page')} style={{ color: 'inherit', textDecoration: 'none', display: 'block' }}>
-                                            pridekitchencaterers@gmail.com
-                                        </a>
+                                        <SafeEmail
+                                            user="pridekitchencaterers"
+                                            domain="gmail.com"
+                                            onClick={() => trackContactClick('email', 'contact_page')}
+                                            style={{ color: 'inherit', textDecoration: 'none', display: 'block' }}
+                                        />
                                     </div>
                                 </div>
 

@@ -11,6 +11,7 @@ import {
 import styles from "./ServiceDetail.module.css";
 import { useEffect, useState, useRef } from "react";
 import QuoteModal from "@/components/ui/QuoteModal";
+import SafeEmail from "@/components/ui/SafeEmail";
 import { motion } from "framer-motion";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
@@ -928,7 +929,7 @@ export default function ServiceDetailClient({ slug }: { slug: string }) {
 
                         <div className={styles.ctaContact}>
                             <span><Phone size={14} /> +91 81380 02333</span>
-                            <span>info@pkcevents.com</span>
+                            <SafeEmail user="info" domain="pkcevents.com" plainText />
                             <span><ShieldCheck size={14} /> Quick Response Guaranteed</span>
                         </div>
                     </div>

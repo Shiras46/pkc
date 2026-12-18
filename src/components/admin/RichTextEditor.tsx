@@ -317,7 +317,10 @@ export default function RichTextEditor({ value, onChange }: RichTextEditorProps)
     const saveSelection = () => {
         const sel = window.getSelection();
         if (sel && sel.rangeCount > 0) {
-            savedRangeRef.current = sel.getRangeAt(0).cloneRange();
+            const range = sel.getRangeAt(0);
+            if (editorRef.current && editorRef.current.contains(range.commonAncestorContainer)) {
+                savedRangeRef.current = range.cloneRange();
+            }
         }
     };
 
@@ -614,19 +617,44 @@ export default function RichTextEditor({ value, onChange }: RichTextEditorProps)
     const handleOpenLinkModal = () => {
         saveSelection();
         const sel = window.getSelection();
-        const text = sel ? sel.toString() : "";
+        const currentText = sel && editorRef.current?.contains(sel.anchorNode) ? sel.toString() : "";
+        const text = currentText || savedRangeRef.current?.toString() || "";
         setLinkText(text);
         setLinkUrl("");
         setIsLinkModalOpen(true);
     };
 
-    const handleInsertLink = (e: React.FormEvent) => {
-        e.preventDefault();
-        if (!linkUrl) return;
+    const handleInsertLink = (e?: React.SyntheticEvent) => {
+        if (e) {
+            e.preventDefault();
+            e.stopPropagation();
+        }
+        const rawUrl = linkUrl.trim();
+        if (!rawUrl) return;
 
-        const formattedUrl = linkUrl.startsWith("http://") || linkUrl.startsWith("https://") || linkUrl.startsWith("/")
-            ? linkUrl
-            : `https://${linkUrl}`;
+        const hasValidScheme =
+            rawUrl.startsWith("http://") ||
+            rawUrl.startsWith("https://") ||
+            rawUrl.startsWith("/") ||
+            rawUrl.startsWith("#") ||
+            rawUrl.startsWith("mailto:") ||
+            rawUrl.startsWith("tel:");
+
+        const formattedUrl = hasValidScheme ? rawUrl : `https://${rawUrl}`;
+        const displayLabel = linkText.trim() || savedRangeRef.current?.toString().trim() || formattedUrl;
+
+        if (viewMode === "html") {
+            const escapedUrl = formattedUrl.replace(/"/g, "&quot;");
+            const escapedLabel = displayLabel
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;");
+            const isExternal = formattedUrl.startsWith("http://") || formattedUrl.startsWith("https://");
+            const attrs = isExternal ? ` target="_blank" rel="noopener noreferrer"` : "";
+            onChange(`${value || ""}<a href="${escapedUrl}"${attrs}>${escapedLabel}</a>`);
+            setIsLinkModalOpen(false);
+            return;
+        }
 
         if (editorRef.current) {
             editorRef.current.focus();
@@ -634,27 +662,38 @@ export default function RichTextEditor({ value, onChange }: RichTextEditorProps)
 
         restoreSelection();
 
-        const sel = window.getSelection();
-        if (sel && sel.rangeCount > 0) {
-            const range = sel.getRangeAt(0);
-            const anchor = document.createElement("a");
-            anchor.href = formattedUrl;
+        const anchor = document.createElement("a");
+        anchor.href = formattedUrl;
+        if (formattedUrl.startsWith("http://") || formattedUrl.startsWith("https://")) {
             anchor.target = "_blank";
             anchor.rel = "noopener noreferrer";
-            anchor.textContent = linkText || range.toString() || formattedUrl;
+        }
+        anchor.textContent = displayLabel;
 
+        const sel = window.getSelection();
+        const range = sel && sel.rangeCount > 0 ? sel.getRangeAt(0) : null;
+
+        if (range && editorRef.current && editorRef.current.contains(range.commonAncestorContainer)) {
             range.deleteContents();
             range.insertNode(anchor);
-            
-            // Move cursor after link
-            range.setStartAfter(anchor);
-            range.setEndAfter(anchor);
-            sel.removeAllRanges();
-            sel.addRange(range);
+
+            const spaceNode = document.createTextNode("\u00A0");
+            anchor.after(spaceNode);
+
+            const newRange = document.createRange();
+            newRange.setStartAfter(spaceNode);
+            newRange.collapse(true);
+            sel?.removeAllRanges();
+            sel?.addRange(newRange);
+        } else if (editorRef.current) {
+            const p = document.createElement("p");
+            p.appendChild(anchor);
+            editorRef.current.appendChild(p);
         } else {
             execCommand("createLink", formattedUrl);
         }
 
+        savedRangeRef.current = null;
         handleInput();
         setIsLinkModalOpen(false);
     };
@@ -824,6 +863,10 @@ export default function RichTextEditor({ value, onChange }: RichTextEditorProps)
                 <button
                     type="button"
                     className={`${styles.toolBtn} ${styles.linkBtn}`}
+                    onMouseDown={(e) => {
+                        e.preventDefault();
+                        saveSelection();
+                    }}
                     onClick={handleOpenLinkModal}
                     title="Insert Hyperlink"
                 >
@@ -974,9 +1017,23 @@ export default function RichTextEditor({ value, onChange }: RichTextEditorProps)
             {/* LINK INSERTION MODAL */}
             {isLinkModalOpen && (
                 <div className={styles.modalOverlay} onClick={() => setIsLinkModalOpen(false)}>
-                    <div className={styles.modalContent} onClick={(e) => e.stopPropagation()}>
+                    <div
+                        className={styles.modalContent}
+                        onClick={(e) => e.stopPropagation()}
+                        onKeyDown={(e) => {
+                            if (e.key === "Enter") {
+                                e.preventDefault();
+                                e.stopPropagation();
+                                handleInsertLink();
+                            } else if (e.key === "Escape") {
+                                e.preventDefault();
+                                e.stopPropagation();
+                                setIsLinkModalOpen(false);
+                            }
+                        }}
+                    >
                         <h3 className={styles.modalTitle}>Insert Hyperlink</h3>
-                        <form onSubmit={handleInsertLink}>
+                        <div>
                             <div className={styles.modalField}>
                                 <label>Link URL (Web Address)*</label>
                                 <input
@@ -984,7 +1041,6 @@ export default function RichTextEditor({ value, onChange }: RichTextEditorProps)
                                     placeholder="e.g. https://pkcevents.com/services/catering"
                                     value={linkUrl}
                                     onChange={(e) => setLinkUrl(e.target.value)}
-                                    required
                                     autoFocus
                                 />
                             </div>
@@ -1007,11 +1063,16 @@ export default function RichTextEditor({ value, onChange }: RichTextEditorProps)
                                 >
                                     Cancel
                                 </button>
-                                <button type="submit" className={styles.insertBtn}>
+                                <button
+                                    type="button"
+                                    className={styles.insertBtn}
+                                    onClick={() => handleInsertLink()}
+                                    disabled={!linkUrl.trim()}
+                                >
                                     Insert Link
                                 </button>
                             </div>
-                        </form>
+                        </div>
                     </div>
                 </div>
             )}

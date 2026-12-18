@@ -18,6 +18,7 @@ import { FaWhatsapp } from "react-icons/fa";
 import { Blog as BlogType } from "@/lib/types";
 import { getValidImageUrl } from "@/lib/image";
 import { recordWhatsAppClick } from "@/lib/tracking";
+import SafeEmail from "@/components/ui/SafeEmail";
 import styles from "./BlogPost.module.css";
 
 interface TOCItem {
@@ -289,10 +290,19 @@ export default function BlogPostClient({ post, relatedPosts = [] }: BlogPostClie
                                             const isPrimaryMail = primaryLink.startsWith("mailto:");
                                             const isPrimaryExternal = primaryLink.startsWith("http://") || primaryLink.startsWith("https://");
 
-                                            if (isPrimaryTel || isPrimaryMail) {
+                                            if (isPrimaryMail) {
+                                                return (
+                                                    <SafeEmail email={primaryLink.replace(/^mailto:/i, "")} className={styles.ctaPrimaryBtn}>
+                                                        <Mail size={16} />
+                                                        <span>{primaryText}</span>
+                                                    </SafeEmail>
+                                                );
+                                            }
+
+                                            if (isPrimaryTel) {
                                                 return (
                                                     <a href={primaryLink} className={styles.ctaPrimaryBtn}>
-                                                        {isPrimaryTel ? <Phone size={16} /> : <Mail size={16} />}
+                                                        <Phone size={16} />
                                                         <span>{primaryText}</span>
                                                     </a>
                                                 );
@@ -332,10 +342,10 @@ export default function BlogPostClient({ post, relatedPosts = [] }: BlogPostClie
 
                                             if (isSecMail) {
                                                 return (
-                                                    <a href={secondaryLink} className={styles.ctaSecondaryBtn}>
+                                                    <SafeEmail email={secondaryLink.replace(/^mailto:/i, "")} className={styles.ctaSecondaryBtn}>
                                                         <Mail size={16} />
                                                         <span>{secondaryText}</span>
-                                                    </a>
+                                                    </SafeEmail>
                                                 );
                                             }
 
@@ -369,14 +379,19 @@ export default function BlogPostClient({ post, relatedPosts = [] }: BlogPostClie
                                                 <span className={styles.ctaDirectDivider}>•</span>
                                             )}
                                             {post.ctaEmail && (
-                                                <a
-                                                    href={`mailto:${post.ctaEmail}`}
+                                                <SafeEmail
+                                                    email={post.ctaEmail}
                                                     className={styles.ctaDirectItem}
                                                     title={`Email ${post.ctaEmail}`}
                                                 >
                                                     <Mail size={14} className={styles.ctaDirectIcon} />
-                                                    <span>Email: <strong>{post.ctaEmail}</strong></span>
-                                                </a>
+                                                    <span>
+                                                        Email:{" "}
+                                                        <strong>
+                                                            <SafeEmail email={post.ctaEmail} plainText />
+                                                        </strong>
+                                                    </span>
+                                                </SafeEmail>
                                             )}
                                         </div>
                                     )}
