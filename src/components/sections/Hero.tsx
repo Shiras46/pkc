@@ -5,7 +5,7 @@ import gsap from "gsap";
 import { useGSAP } from "@gsap/react";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { motion, AnimatePresence } from "framer-motion";
-import Image from "next/image";
+import { getImageProps } from "next/image";
 import styles from "./Hero.module.css";
 import HeroSnow from "./HeroSnow";
 import { trackContactClick } from "@/lib/tracking";
@@ -17,10 +17,32 @@ if (typeof window !== "undefined") {
 }
 
 const heroImages = [
-    "/image/hero-christmas.webp",
-    "/image/hero-snow-cabin.webp",
-    "/image/hero-fireworks.webp"
+    { desktop: "/image/hero-christmas.webp", mobile: "/image/hero-christmas-mobile.webp" },
+    { desktop: "/image/hero-snow-cabin.webp", mobile: "/image/hero-snow-cabin-mobile.webp" },
+    { desktop: "/image/hero-fireworks.webp", mobile: "/image/hero-fireworks-mobile.webp" }
 ];
+
+/** Wide artwork on desktop, tall artwork on phones, so neither gets cropped to a strip. */
+function HeroPicture({ image, first }: { image: (typeof heroImages)[number]; first: boolean }) {
+    const common = {
+        alt: "Christmas and New Year celebration scene with festive lights, gifts and decorations",
+        fill: true,
+        sizes: "100vw",
+        quality: 60,
+        loading: first ? ("eager" as const) : ("lazy" as const),
+        fetchPriority: first ? ("high" as const) : ("auto" as const),
+        className: styles.festiveImage,
+    };
+    const { props: mobile } = getImageProps({ ...common, src: image.mobile });
+    const { props: desktop } = getImageProps({ ...common, src: image.desktop });
+
+    return (
+        <picture>
+            <source media="(max-width: 768px)" srcSet={mobile.srcSet} sizes={mobile.sizes} />
+            <img {...desktop} alt={common.alt} />
+        </picture>
+    );
+}
 
 export default function Hero() {
     const sectionRef = useRef<HTMLDivElement>(null);
@@ -73,17 +95,7 @@ export default function Hero() {
                         exit={{ opacity: 0.8 }}
                         transition={{ duration: 1.5, ease: "easeInOut" }}
                     >
-                        <Image
-                            src={heroImages[currentIndex]}
-                            alt="Christmas and New Year celebration scene with festive lights, gifts and decorations"
-                            fill
-                            sizes="100vw"
-                            priority={currentIndex === 0}
-                            quality={60}
-                            loading={currentIndex === 0 ? "eager" : "lazy"}
-                            fetchPriority={currentIndex === 0 ? "high" : "auto"}
-                            className={styles.festiveImage}
-                        />
+                        <HeroPicture image={heroImages[currentIndex]} first={currentIndex === 0} />
                     </motion.div>
                 </AnimatePresence>
                 <div className={styles.overlay}></div>

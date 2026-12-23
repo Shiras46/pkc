@@ -57,22 +57,6 @@
     filter: drop-shadow(0 3px 5px rgba(0, 0, 0, 0.4));
 }
 
-@media (max-width: 768px) {
-    /* Keep the tree and the year in view on narrow screens */
-    .festiveImage {
-        object-position: 83% 78%;
-    }
-
-    /* The artwork sits directly behind the text here, so darken it */
-    .videoContainer::after {
-        content: "";
-        position: absolute;
-        inset: 0;
-        z-index: 1;
-        background-color: rgba(4, 10, 28, 0.42);
-    }
-}
-
 .video {
     width: 100%;
     height: 100%;
@@ -296,10 +280,6 @@
         display: none;
     }
 
-    .contentContainer {
-        padding: 0 20px;
-    }
-
     .btnGroup {
         flex-direction: column;
         width: 100%;
@@ -506,5 +486,50 @@
         font-size: 0.78rem;
         padding: 12px 20px;
         letter-spacing: 0.8px;
+    }
+}
+
+/* Phone layout. Kept last so it wins over the rules above. */
+@media (max-width: 768px) {
+    /* No parallax on phones, so the picture fits the section exactly */
+    .videoContainer,
+    .overlay {
+        inset: 0;
+        height: 100%;
+    }
+
+    /* Tall artwork: only spare sky at the top is ever trimmed */
+    .festiveImage {
+        object-position: center bottom;
+    }
+
+    /* Darken behind the text, leave the scene at the bottom bright */
+    .overlay {
+        background: linear-gradient(to bottom,
+                rgba(4, 10, 28, 0.6) 0%,
+                rgba(4, 10, 28, 0.4) 55%,
+                rgba(4, 10, 28, 0) 80%);
+    }
+
+    /* Start below the fixed header and leave room for the scene underneath */
+    .contentContainer {
+        padding: 120px 20px 230px;
+        margin: 0;
+    }
+
+    .gridContainer {
+        margin-top: 0;
+    }
+
+    .heading {
+        margin-bottom: 0.5rem;
+    }
+
+    .subtext {
+        margin-bottom: 0.5rem;
+    }
+
+    .googleReview {
+        margin-top: 4px;
     }
 }
