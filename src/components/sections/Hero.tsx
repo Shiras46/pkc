@@ -7,6 +7,7 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { motion, AnimatePresence } from "framer-motion";
 import Image from "next/image";
 import styles from "./Hero.module.css";
+import HeroSnow from "./HeroSnow";
 import { trackContactClick } from "@/lib/tracking";
 import QuoteModal from "@/components/ui/QuoteModal";
 
@@ -16,10 +17,9 @@ if (typeof window !== "undefined") {
 }
 
 const heroImages = [
-    "/image/hero1.webp",
-    "/image/hero2.webp",
-    "/image/HERO3.webp",
-    "/image/hero4.webp"
+    "/image/hero-christmas.webp",
+    "/image/hero-snow-cabin.webp",
+    "/image/hero-fireworks.webp"
 ];
 
 export default function Hero() {
@@ -75,19 +75,20 @@ export default function Hero() {
                     >
                         <Image
                             src={heroImages[currentIndex]}
-                            alt="Luxury wedding and event celebration with elegant catering and premium event management in Kerala"
+                            alt="Christmas and New Year celebration scene with festive lights, gifts and decorations"
                             fill
                             sizes="100vw"
                             priority={currentIndex === 0}
                             quality={60}
                             loading={currentIndex === 0 ? "eager" : "lazy"}
                             fetchPriority={currentIndex === 0 ? "high" : "auto"}
-                            style={{ objectFit: 'cover', objectPosition: 'center 78%' }}
+                            className={styles.festiveImage}
                         />
                     </motion.div>
                 </AnimatePresence>
                 <div className={styles.overlay}></div>
             </div>
+            <HeroSnow />
 
             <div ref={contentRef} className={styles.contentContainer}>
                 <div className={`container ${styles.gridContainer}`}>
@@ -96,7 +97,16 @@ export default function Hero() {
 
                         <div className="hero-reveal">
                             <h1 className={styles.heading}>
-                                Event Management in Thrissur <br />
+                                <span className={styles.capWord}>
+                                    Event
+                                    <svg className={styles.santaCap} viewBox="0 0 120 90" aria-hidden="true" focusable="false">
+                                        <path d="M22 66C24 34 42 8 70 8c24 0 38 16 40 40-10-10-18-14-26-13 8 9 12 19 13 31z" fill="#d4182d" />
+                                        <path d="M84 35c-8-7-17-9-26-6 14 4 24 17 27 37h12c-1-12-5-22-13-31z" fill="#9c0f20" />
+                                        <rect x="12" y="60" width="94" height="22" rx="11" fill="#fff" />
+                                        <path d="M20 76q39 7 78 0" stroke="#d5dee8" strokeWidth="3" fill="none" strokeLinecap="round" />
+                                        <circle cx="109" cy="53" r="10" fill="#fff" />
+                                    </svg>
+                                </span> Management in Thrissur <br />
                                 <span className={styles.goldTextNormal}>for Weddings and Corporate Events</span>
                             </h1>
                         </div>

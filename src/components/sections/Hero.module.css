@@ -26,6 +26,53 @@
     height: 100%;
 }
 
+/* Christmas & New Year decorations */
+.festiveImage {
+    object-fit: cover;
+    object-position: center 78%;
+}
+
+.snow {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 5;
+    pointer-events: none;
+}
+
+.capWord {
+    position: relative;
+    display: inline-block;
+}
+
+.santaCap {
+    position: absolute;
+    left: -0.42em;
+    top: -0.36em;
+    width: 0.95em;
+    height: auto;
+    transform: rotate(-16deg);
+    pointer-events: none;
+    filter: drop-shadow(0 3px 5px rgba(0, 0, 0, 0.4));
+}
+
+@media (max-width: 768px) {
+    /* Keep the tree and the year in view on narrow screens */
+    .festiveImage {
+        object-position: 83% 78%;
+    }
+
+    /* The artwork sits directly behind the text here, so darken it */
+    .videoContainer::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        z-index: 1;
+        background-color: rgba(4, 10, 28, 0.42);
+    }
+}
+
 .video {
     width: 100%;
     height: 100%;
